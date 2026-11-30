@@ -679,7 +679,12 @@ it is what stops Korean headlines breaking mid-word.
           });
           if (index >= 0 && index !== activeIndex) setActive(index);
         }
-        const observer = new IntersectionObserver(syncActive, { rootMargin: "-50% 0px" });
+        // root: document, because the default root ignores rootMargin in a
+        // cross-origin iframe.
+        const observer = new IntersectionObserver(syncActive, {
+          root: document,
+          rootMargin: "-50% 0px",
+        });
 
         // Free scrolling shows a slide before it reaches the centre line; reveal
         // it as it enters, or that part of the screen stays blank.
@@ -689,7 +694,7 @@ it is what stops Korean headlines breaking mid-word.
               if (entry.isIntersecting) entry.target.setAttribute("data-seen", "true");
             }
           },
-          { rootMargin: "0px 0px -15% 0px" },
+          { root: document, rootMargin: "0px 0px -15% 0px" },
         );
         slides.forEach((slide) => {
           observer.observe(slide);
@@ -726,7 +731,8 @@ it is what stops Korean headlines breaking mid-word.
           if (room <= 1) return false;
           const before = scrollY;
           scrollTo({ top: before + dir * Math.min(room, innerHeight * 0.85), behavior: "auto" });
-          return Math.abs(scrollY - before) >= 1;
+          // Signed: a snap that pulls the page back the other way is not progress.
+          return dir * (scrollY - before) >= 1;
         }
 
         function step(dir) {
@@ -735,13 +741,15 @@ it is what stops Korean headlines breaking mid-word.
         }
 
         addEventListener("keydown", (event) => {
-          if (event.ctrlKey || event.metaKey || event.altKey) return;
+          if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
           if (
             event.target.closest("a, button, input, textarea, select, summary, [contenteditable]")
           )
             return;
-          if (!navigationKeys.has(event.key) && event.key !== " " && event.key !== "Spacebar")
-            return;
+          const isSpace = event.key === " " || event.key === "Spacebar";
+          if (!navigationKeys.has(event.key) && !isSpace) return;
+          // Shift + a navigation key extends a text selection; leave it native.
+          if (event.shiftKey && !isSpace) return;
 
           // The script owns these keys: native key scrolling only crawls inside
           // a tall slide's snap range and desyncs the active slide (#50).
