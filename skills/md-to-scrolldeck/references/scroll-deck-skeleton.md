@@ -647,14 +647,15 @@ it is what stops Korean headlines breaking mid-word.
           if (count) count.textContent = String(nextIndex + 1).padStart(2, "0");
         }
 
-        function goTo(index) {
+        function goTo(index, historyMethod = "replaceState") {
           const nextIndex = Math.max(0, Math.min(index, slides.length - 1));
           const target = slides[nextIndex];
           if (!target) return;
           setActive(nextIndex);
           target.scrollIntoView({ behavior: "auto", block: "start" });
           try {
-            history.replaceState(null, "", `#${target.id}`);
+            const hash = `#${target.id}`;
+            if (location.hash !== hash) history[historyMethod](null, "", hash);
           } catch {
             // Sandboxed or rate-limited history: the jump itself still worked.
           }
@@ -665,6 +666,7 @@ it is what stops Korean headlines breaking mid-word.
           const maxScroll = document.documentElement.scrollHeight - innerHeight;
           const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, scrollY / maxScroll)) : 0;
           progress?.style.setProperty("transform", `scaleX(${ratio})`);
+          syncActive(); // the observer alone depends on how rootMargin resolves
         }
 
         // Active = the slide on the viewport's centre line. An intersectionRatio
@@ -776,14 +778,22 @@ it is what stops Korean headlines breaking mid-word.
           const index = slides.findIndex((slide) => `#${slide.id}` === link?.getAttribute("href"));
           if (index < 0) return;
           event.preventDefault();
-          goTo(index);
+          goTo(index, "pushState"); // Back returns to where the link was clicked
           slides[index].setAttribute("tabindex", "-1");
           slides[index].focus({ preventScroll: true });
         });
 
+        // Back / Forward / an edited URL: mandatory snap can swallow the browser's
+        // own scroll restoration, so land on the slide the hash names.
+        addEventListener("hashchange", () => {
+          const index = slides.findIndex((slide) => `#${slide.id}` === location.hash);
+          if (index >= 0) goTo(index);
+          else if (!location.hash) goTo(0);
+        });
+
         const hashIndex = slides.findIndex((slide) => `#${slide.id}` === location.hash);
-        setActive(hashIndex >= 0 ? hashIndex : 0);
         updateProgress();
+        setActive(hashIndex >= 0 ? hashIndex : 0);
       })();
     </script>
 
