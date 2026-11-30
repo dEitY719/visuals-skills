@@ -30,10 +30,11 @@ selftest() {
 
   expect_line() { # <label> <profile> <file> <expected substring>
     # Capture first: under `set -o pipefail` a failing checker run would make
-    # the pipeline non-zero even when grep matched.
+    # the pipeline non-zero even when grep matched. A here-string, not a pipe:
+    # grep -q exits at the first match and a printf still writing gets SIGPIPE.
     local out
     out=$(bash "$self" --profile "$2" "$3" 2>&1 || true)
-    if printf '%s\n' "$out" | grep -qF -- "$4"; then
+    if grep -qF -- "$4" <<<"$out"; then
       printf '[OK] selftest: %s\n' "$1"
     else
       printf '[FAIL] selftest: %s -- expected output line: %s\n' "$1" "$4"
