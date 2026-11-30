@@ -45,22 +45,28 @@ from memory.
 
 ## Scroll chrome
 
-- [ ] `scroll-snap-type: y mandatory` on `html`, and
-      `scroll-snap-align: start` + `scroll-snap-stop: always` on `.slide`?
+- [ ] `scroll-snap-type: y mandatory` on `html` and
+      `scroll-snap-align: start` on `.slide`, with **no**
+      `scroll-behavior: smooth` and **no** `scroll-snap-stop: always`?
 - [ ] `.progress__bar` present and wired — `updateProgress()` sets its
       `scaleX` from scroll position, on `scroll` and `resize`?
 - [ ] `.deck-header` counter reads `01 / NN` with the real slide count, and
       `data-phase` on every slide feeds `.deck-header__phase`?
-- [ ] `IntersectionObserver` sets the active slide and moves
-      `aria-current="step"` across the dots?
-- [ ] `ArrowDown` / `ArrowUp` (plus PageDown/PageUp/Home/End/Space) call
-      `goTo()`, and `goTo()` uses `scrollIntoView` with
-      `behavior: reduceMotion ? "auto" : "smooth"`?
+- [ ] `IntersectionObserver` sets the active slide — the one on the viewport's
+      centre line — and moves `aria-current="step"` across the dots?
+- [ ] `.reveal` is shown by `data-seen`, which is never removed, so a slide
+      once shown cannot go blank again?
+- [ ] `ArrowDown` / `ArrowUp` (plus PageDown/PageUp/Space) call `step()` and
+      Home/End call `goTo()`, always with `preventDefault()`? `step()` shows a
+      tall slide's overflow (`alignActiveSlide()`) before it moves on, and
+      `goTo()` uses `scrollIntoView` with `behavior: "auto"`.
+- [ ] A click on `a[href^="#"]` goes through `goTo()` and moves focus to the
+      target slide?
 
 ## Accessibility and resilience
 
 - [ ] `@media (prefers-reduced-motion: reduce)` present, disabling
-      `scroll-behavior`, animations, and the `.reveal` transform?
+      animations, transitions, and the `.reveal` transform?
 - [ ] Content is visible without JS — `.reveal` hiding is scoped to `.js`,
       and a `<noscript>` note is present?
 - [ ] Every `<section class="slide">` has `aria-labelledby` matching its own
