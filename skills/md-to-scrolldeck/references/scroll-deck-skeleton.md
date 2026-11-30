@@ -88,9 +88,11 @@ it is what stops Korean headlines breaking mid-word.
       *::before,
       *::after { box-sizing: border-box; }
 
-      /* The scroll-snap container. Do not move these three lines. */
+      /* The scroll-snap container. Do not move these two lines, and do not add
+         scroll-behavior: smooth or scroll-snap-stop: always back: the script
+         owns keyboard and #anchor navigation with instant jumps, and both only
+         give mandatory snap something to fight (#50). */
       html {
-        scroll-behavior: smooth;
         scroll-snap-type: y mandatory;
         background: var(--navy-deep);
       }
@@ -210,9 +212,10 @@ it is what stops Korean headlines breaking mid-word.
         min-height: 100svh;
         overflow: hidden;
         scroll-snap-align: start;
-        scroll-snap-stop: always;
         isolation: isolate;
       }
+      /* Focused by script after a #anchor jump; a ring round the whole slide is noise. */
+      .slide:focus { outline: none; }
       .slide::before { /* faint vertical column rule - quiet texture */
         position: absolute;
         z-index: -2;
@@ -491,9 +494,10 @@ it is what stops Korean headlines breaking mid-word.
           opacity 700ms ease,
           transform 700ms cubic-bezier(0.2, 0.75, 0.25, 1);
       }
-      .js .slide[data-active="true"] .reveal { opacity: 1; transform: none; }
-      .js .slide[data-active="true"] .reveal:nth-child(2) { transition-delay: 90ms; }
-      .js .slide[data-active="true"] .reveal:nth-child(3) { transition-delay: 170ms; }
+      /* Keyed on data-seen, never data-active: a slide once shown stays shown. */
+      .js .slide[data-seen="true"] .reveal { opacity: 1; transform: none; }
+      .js .slide[data-seen="true"] .reveal:nth-child(2) { transition-delay: 90ms; }
+      .js .slide[data-seen="true"] .reveal:nth-child(3) { transition-delay: 170ms; }
 
       .noscript-note {
         padding: 12px var(--page-x);
@@ -529,7 +533,6 @@ it is what stops Korean headlines breaking mid-word.
       }
 
       @media (prefers-reduced-motion: reduce) {
-        html { scroll-behavior: auto; }
         *,
         *::before,
         *::after {
@@ -623,13 +626,13 @@ it is what stops Korean headlines breaking mid-word.
         const phase = document.querySelector(".deck-header__phase");
         const count = document.querySelector(".deck-header__count strong");
         const progress = document.querySelector(".progress__bar");
-        const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
         let activeIndex = 0;
         let progressFrame = 0;
 
         function setActive(index) {
           const nextIndex = Math.max(0, Math.min(index, slides.length - 1));
           activeIndex = nextIndex;
+          slides[nextIndex]?.setAttribute("data-seen", "true");
 
           slides.forEach((slide, i) => {
             if (i === nextIndex) slide.setAttribute("data-active", "true");
@@ -649,10 +652,12 @@ it is what stops Korean headlines breaking mid-word.
           const target = slides[nextIndex];
           if (!target) return;
           setActive(nextIndex);
-          target.scrollIntoView({
-            behavior: reduceMotion ? "auto" : "smooth",
-            block: "start",
-          });
+          target.scrollIntoView({ behavior: "auto", block: "start" });
+          try {
+            history.replaceState(null, "", `#${target.id}`);
+          } catch {
+            // Sandboxed or rate-limited history: the jump itself still worked.
+          }
         }
 
         function updateProgress() {
@@ -662,21 +667,34 @@ it is what stops Korean headlines breaking mid-word.
           progress?.style.setProperty("transform", `scaleX(${ratio})`);
         }
 
-        const observer = new IntersectionObserver(
+        // Active = the slide on the viewport's centre line. An intersectionRatio
+        // floor cannot say that: it is relative to the slide, so a slide taller
+        // than 2x the viewport never reaches 0.5. Entries list only what changed,
+        // so read every slide's position instead.
+        function syncActive() {
+          const middle = innerHeight / 2;
+          const index = slides.findIndex((slide) => {
+            const rect = slide.getBoundingClientRect();
+            return rect.top <= middle && rect.bottom > middle;
+          });
+          if (index >= 0 && index !== activeIndex) setActive(index);
+        }
+        const observer = new IntersectionObserver(syncActive, { rootMargin: "-50% 0px" });
+
+        // Free scrolling shows a slide before it reaches the centre line; reveal
+        // it as it enters, or that part of the screen stays blank.
+        const revealer = new IntersectionObserver(
           (entries) => {
-            const visible = entries
-              .filter((entry) => entry.isIntersecting)
-              .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-            // No ratio floor: a slide taller than ~3.57x the viewport can
-            // never reach a 0.28 intersection ratio, so gating on one here
-            // would permanently strand it as "never active".
-            if (!visible) return;
-            const index = slides.indexOf(visible.target);
-            if (index >= 0 && index !== activeIndex) setActive(index);
+            for (const entry of entries) {
+              if (entry.isIntersecting) entry.target.setAttribute("data-seen", "true");
+            }
           },
-          { threshold: [0, 0.28, 0.45, 0.62, 0.8] },
+          { rootMargin: "0px 0px -15% 0px" },
         );
-        slides.forEach((slide) => observer.observe(slide));
+        slides.forEach((slide) => {
+          observer.observe(slide);
+          revealer.observe(slide);
+        });
 
         addEventListener(
           "scroll",
@@ -698,14 +716,22 @@ it is what stops Korean headlines breaking mid-word.
           "End",
         ]);
 
-        // A slide taller than the viewport still needs native scrolling to
-        // read its own overflow — only jump to the next/prev slide once
-        // the active slide has no more room to scroll in that direction.
-        function activeSlideHasScrollRoom(dir) {
-          const slide = slides[activeIndex];
-          if (!slide) return false;
-          const rect = slide.getBoundingClientRect();
-          return dir > 0 ? rect.bottom > innerHeight + 1 : rect.top < -1;
+        // Scrolls the active slide's own overflow into view, at most 85% of a
+        // viewport per key so a very tall slide is read with no part skipped.
+        // False once there is nothing left to show in that direction.
+        function alignActiveSlide(dir) {
+          const rect = slides[activeIndex]?.getBoundingClientRect();
+          if (!rect) return false;
+          const room = dir > 0 ? rect.bottom - innerHeight : -rect.top;
+          if (room <= 1) return false;
+          const before = scrollY;
+          scrollTo({ top: before + dir * Math.min(room, innerHeight * 0.85), behavior: "auto" });
+          return Math.abs(scrollY - before) >= 1;
+        }
+
+        function step(dir) {
+          syncActive();
+          if (!alignActiveSlide(dir) && slides[activeIndex + dir]) goTo(activeIndex + dir);
         }
 
         addEventListener("keydown", (event) => {
@@ -717,31 +743,34 @@ it is what stops Korean headlines breaking mid-word.
           if (!navigationKeys.has(event.key) && event.key !== " " && event.key !== "Spacebar")
             return;
 
-          const isSpace = event.key === " " || event.key === "Spacebar";
-          const forward = event.key === "ArrowDown" || event.key === "PageDown" ||
-            (isSpace && !event.shiftKey);
-          const backward = event.key === "ArrowUp" || event.key === "PageUp" ||
-            (isSpace && event.shiftKey);
-          if (forward && activeSlideHasScrollRoom(1)) return;
-          if (backward && activeSlideHasScrollRoom(-1)) return;
-
+          // The script owns these keys: native key scrolling only crawls inside
+          // a tall slide's snap range and desyncs the active slide (#50).
+          event.preventDefault();
           const keyActions = {
-            ArrowDown: () => goTo(activeIndex + 1),
-            PageDown: () => goTo(activeIndex + 1),
-            ArrowUp: () => goTo(activeIndex - 1),
-            PageUp: () => goTo(activeIndex - 1),
+            ArrowDown: () => step(1),
+            PageDown: () => step(1),
+            ArrowUp: () => step(-1),
+            PageUp: () => step(-1),
             Home: () => goTo(0),
             End: () => goTo(slides.length - 1),
           };
+          const action = keyActions[event.key] ?? (() => step(event.shiftKey ? -1 : 1));
+          action();
+        });
 
-          let action = keyActions[event.key];
-          if (isSpace) {
-            action = () => goTo(activeIndex + (event.shiftKey ? -1 : 1));
-          }
-          if (action) {
-            event.preventDefault();
-            action();
-          }
+        // Dots, next-cues and the brand link take the same path. Focus moves to
+        // the slide, as a native #anchor jump would move it, so Tab continues
+        // there and the next arrow key is not swallowed by the link.
+        document.addEventListener("click", (event) => {
+          if (event.defaultPrevented || event.button !== 0) return;
+          if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+          const link = event.target.closest('a[href^="#"]');
+          const index = slides.findIndex((slide) => `#${slide.id}` === link?.getAttribute("href"));
+          if (index < 0) return;
+          event.preventDefault();
+          goTo(index);
+          slides[index].setAttribute("tabindex", "-1");
+          slides[index].focus({ preventScroll: true });
         });
 
         const hashIndex = slides.findIndex((slide) => `#${slide.id}` === location.hash);

@@ -61,6 +61,15 @@ selftest() {
       "$root/docs/skill-output/md-to-scrolldeck-deck.html" >"$tmp/bad-deck.html"
     expect_line "cue chain off-by-one caught" deck "$tmp/bad-deck.html" \
       "[FAIL] next-cue chain"
+    # 14. #50: scroll-snap-stop is no longer required - a deck without it
+    #     passes, while the snap alignment itself is still checked.
+    sed '/scroll-snap-stop: always/d' \
+      "$root/docs/skill-output/md-to-scrolldeck-deck.html" >"$tmp/no-stop-deck.html"
+    expect_status "deck without scroll-snap-stop passes" 0 \
+      --profile deck "$tmp/no-stop-deck.html"
+    sed '/scroll-snap-align: start/d' "$tmp/no-stop-deck.html" >"$tmp/no-align-deck.html"
+    expect_line "missing scroll-snap-align caught" deck "$tmp/no-align-deck.html" \
+      "[FAIL] scroll/print/a11y features"
   fi
 
   # 2. REGRESSION: the required JS OS-preference detection must NOT trip the
@@ -417,8 +426,8 @@ check_deck() {
 
   miss=""
   for tok in 'scroll-snap-type: y mandatory' 'scroll-snap-align: start' \
-             'scroll-snap-stop: always' 'IntersectionObserver' 'ArrowDown' \
-             'ArrowUp' 'prefers-reduced-motion' '@media print'; do
+             'IntersectionObserver' 'ArrowDown' 'ArrowUp' \
+             'prefers-reduced-motion' '@media print'; do
     grep -qF -- "$tok" "$FILE" || miss="$miss '$tok'"
   done
   # A per-slide print break is legitimately spelled either way; accept both.
