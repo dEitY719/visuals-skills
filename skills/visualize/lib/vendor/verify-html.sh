@@ -327,8 +327,9 @@ check_viz() {
   # shipped exactly that and printed the hamburger onto the page.
   # Capture, then grep a here-string - never `producer | grep -q`: grep -q
   # exits at the first match, the producer still writing takes SIGPIPE, and
-  # pipefail turns a match into a miss (#53, selftest case 15).
-  flat=$(print_block | tr '}' '\n')
+  # pipefail turns a match into a miss (#53, selftest case 15). `|| true`: a
+  # bare assignment is not an if, so set -e would abort on a failing producer.
+  flat=$(print_block | tr '}' '\n' || true)
   if grep -qE '(^|[^-[:alnum:]_])\.viz-menu([^-[:alnum:]_{][^{]*)?\{[^{]*display:[[:space:]]*none' <<<"$flat"; then
     ok "print hides .viz-menu"
   else
@@ -338,7 +339,7 @@ check_viz() {
   present "@media (prefers-reduced-motion)" '@media (prefers-reduced-motion'
   # Requiring the <main> tag itself, not just the id, keeps the skip-link
   # target href="#main-content" from satisfying the landmark.
-  flat=$(flatten_tags)
+  flat=$(flatten_tags || true)
   if grep -qE '^<main[[:space:]][^>]*id="main-content"' <<<"$flat"; then
     ok '<main id="main-content">'
   else
@@ -357,7 +358,7 @@ check_viz() {
   # checklist.md bans a transform on .card:hover (layout shift on hover); a
   # shadow, and a border-color accent, are both fine. `.swatch-card:hover` and
   # friends are unrelated classes - requiring the literal dot excludes them.
-  flat=$(flatten_rules)
+  flat=$(flatten_rules || true)
   if grep -qE '\.card:hover[^{]*\{[^{]*transform[[:space:]]*:' <<<"$flat"; then
     bad ".card:hover has no transform" \
       "transform in the .card:hover rule; hover is shadow (and border-color), not motion"
