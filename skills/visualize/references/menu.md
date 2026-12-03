@@ -158,7 +158,8 @@ document.addEventListener('keydown', (e) => {
 // === Theme (class-based, two states; same as skeleton.md) ===
 // The OS preference only picks the first-visit default; no theme-auto class.
 var savedTheme = localStorage.getItem('viz-theme');
-var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+// Only 'light'/'dark' are valid: an older menu stored '0'/'1'/'2' under this key.
+var currentTheme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 function applyTheme(t) {
   document.documentElement.className = 'theme-' + t;
   document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
