@@ -4,7 +4,7 @@
 # always pass is the "missing" path: exit 3, the install guidance, and no
 # install attempt. Where a global playwright with Chromium IS reachable, the
 # real checks also run on self-contained viz and deck fixtures (no network
-# needed), plus one that points at a refused port to exercise the network skip.
+# needed), plus two that point at a port Chromium blocks to exercise the network skip.
 # Discovered by the reusable skill-check workflow's tests/*.sh convention.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -70,8 +70,19 @@ HTML
 sed -e 's|y mandatory|x mandatory|' \
     -e 's|<section class="slide" id="s2">|<section class="slide" style="min-height:0;height:200px">|' \
     "$tmp/deck.html" >"$tmp/deck-bad.html"
-# An external script on a refused port: the environment, not the page, failed.
+# An external script on port 9, which Chromium blocks as unsafe (ERR_UNSAFE_PORT):
+# the environment, not the page, failed.
 sed 's|</body>|<script src="https://127.0.0.1:9/x.js"></script></body>|' "$tmp/good.html" >"$tmp/offline.html"
+# The same failure, but only once the checks resize the viewport - after the
+# load-time network check has already passed (#59).
+sed 's|</body>|<script>addEventListener("resize", function () { if (window.lateDone) return; window.lateDone = 1; new Image().src = "https://127.0.0.1:9/late.png"; });</script></body>|' \
+    "$tmp/good.html" >"$tmp/late-offline.html"
+# A responsive page whose body happens to measure a poster size at 1440px
+# (max-width 1100px, 1300px tall) must still get the 375/768 checks (#59) ...
+sed -e 's|</style>|body { max-width: 1100px; margin: 0 auto; height: 1300px; }</style>|' \
+    -e 's|<p>Two</p>|<div style="width:600px">Two</div>|' "$tmp/good.html" >"$tmp/responsive.html"
+# ... while a real fixed-size poster stays exempt below its own width.
+sed 's|</style>|body { width: 1080px; height: 1080px; }</style>|' "$tmp/good.html" >"$tmp/poster.html"
 
 expect "no arguments exits 2" 2 usage node "$checker"
 expect "bad profile exits 2" 2 usage node "$checker" --profile bogus "$tmp/good.html"
@@ -113,5 +124,10 @@ else
   if grep -qF '#undefined' "$tmp/out"; then bad "short slide labelled #undefined"; else ok "short slide has a real label"; fi
   expect "unreachable external resource skips" 3 "[SKIP] network: 1 external request(s) failed, first: https://127.0.0.1:9/x.js" \
     node "$checker" --profile viz "$tmp/offline.html"
+  expect "external resource failing during the checks skips" 3 "[SKIP] network: 1 external request(s) failed, first: https://127.0.0.1:9/late.png" \
+    node "$checker" --profile viz "$tmp/late-offline.html"
+  expect "responsive page is not a poster" 1 "[FAIL] no-overflow-375" node "$checker" --profile viz "$tmp/responsive.html"
+  expect "fixed poster exempt below its width" 0 "[SKIP] no-overflow-375: fixed 1080px poster" \
+    node "$checker" --profile viz "$tmp/poster.html"
 fi
 [ "$fails" -eq 0 ]

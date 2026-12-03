@@ -52,7 +52,7 @@ generic).
 | Check | Pass condition | Skipped when |
 |-------|----------------|--------------|
 | `zero-console-errors` | No console error or uncaught exception on load or during the checks (reported last) | never |
-| `no-overflow-375` / `-768` / `-1440` | `scrollWidth` <= viewport width. A failure names the widest unclipped element | a fixed-dimension poster ([type-rules.md](type-rules.md) sizes), below its own width |
+| `no-overflow-375` / `-768` / `-1440` | `scrollWidth` <= viewport width. A failure names the widest unclipped element | a fixed-dimension poster ([type-rules.md](type-rules.md) sizes), below its own width, while its body still keeps that width at the narrower viewport (a responsive body that only measures a poster size at 1440px is checked) |
 | `theme-toggle-works` | Clicking a visible `.theme-toggle` (else calling `cycleTheme()`) changes the `html` class; the original class is restored afterwards | no toggle (`verify-html.sh` already fails that) |
 | `theme-colors-distinct` | In each theme, body background != text color, and the two themes have different backgrounds | no toggle |
 | `chart-container-dimensions` | Every Chart.js canvas's parent is >= 300px tall (hidden slides are not measured) | no Chart.js charts |
@@ -70,7 +70,7 @@ the 20px timeline-card minimum from [sizing-rules.md](sizing-rules.md). The
 - The page loads its CDN scripts and fonts. The checker waits for `load`
   (30s), then up to 5s more for the network to go idle; a page that never
   idles is not a failure. If any external `http(s)` request fails (offline,
-  blocked, certificate error), the run stops with `[SKIP] network` and exit
+  blocked, certificate error), on load or later during the checks, the run stops with `[SKIP] network` and exit
   3: the environment, not the page, is at fault, so nothing is judged.
 - TLS certificates are checked. Behind a TLS-intercepting corporate proxy
   that re-signs HTTPS, every CDN load fails certificate validation and the

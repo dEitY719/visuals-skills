@@ -156,15 +156,18 @@ var format = detected[0];
 var posterWidth = Math.round(detected[1]);
 console.log('format: ' + format);
 
-// Ends at 1440x900: the last pass, or the untouched viewport when a wide poster skips them all.
+// Ends at 1440x900, the last pass.
 for (var width of [375, 768, 1440]) {
-  // A fixed-dimension poster is exempt below its own width (SKILL.md principle 5).
-  if (format === 'poster' && width < posterWidth) {
+  await page.setViewportSize({ width: width, height: 900 });
+  await page.waitForTimeout(200);
+  // A fixed-dimension poster is exempt below its own width (SKILL.md principle 5),
+  // but only if its body really keeps that width here: a responsive body can
+  // measure a poster size at 1440px too.
+  if (format === 'poster' && width < posterWidth &&
+      await page.evaluate(function () { return document.body.getBoundingClientRect().width; }) >= posterWidth - 1) {
     report('no-overflow-' + width, null, 'fixed ' + posterWidth + 'px poster');
     continue;
   }
-  await page.setViewportSize({ width: width, height: 900 });
-  await page.waitForTimeout(200);
   await check('no-overflow-' + width, function () {
     return page.evaluate(function (vw) {
       var sw = document.documentElement.scrollWidth;
@@ -357,6 +360,9 @@ if (profile === 'viz') {
 // Reported last so errors thrown during the checks (an onThemeChange rebuild in
 // a timer, a resize handler) are counted, not just those on load.
 await page.waitForTimeout(300);
+// A request that failed during the checks (an image on resize, a print-only font)
+// is this environment's fault too, not a console error to fix.
+await skipIfOffline(false);
 report('zero-console-errors', errors.length === 0, errors.length + ' error(s): ' + errors.slice(0, 3).join('; '));
 
 await browser.close();

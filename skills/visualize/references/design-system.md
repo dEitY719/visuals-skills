@@ -196,7 +196,8 @@ html.theme-light {
 **JS theme init** detects OS preference on first visit, then uses localStorage override:
 ```javascript
 var saved = localStorage.getItem('viz-theme');
-var initial = saved || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+// Only 'light'/'dark' are valid: an older menu stored '0'/'1'/'2' under this key.
+var initial = saved === 'light' || saved === 'dark' ? saved : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 applyTheme(initial);
 ```
 
