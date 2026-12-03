@@ -72,5 +72,8 @@ else
   if [ "$rc" -eq 0 ]; then ok "clean fixture passes"; else bad "clean fixture: exit $rc"; cat "$tmp/out" >&2; fi
   expect "overflow at 375px caught" 1 "[FAIL] no-overflow-375" node "$checker" --profile viz "$tmp/bad.html"
   expect "console error caught" 1 "[FAIL] zero-console-errors" node "$checker" --profile viz "$tmp/bad.html"
+  # Two touching, unpadded sections: the fallback must not pass them vacuously.
+  sed 's|section { padding: 48px 24px; }|section { padding: 0; }|' "$tmp/good.html" >"$tmp/flush.html"
+  expect "touching sections caught" 1 "[FAIL] section-spacing" node "$checker" --profile viz "$tmp/flush.html"
 fi
 [ "$fails" -eq 0 ]

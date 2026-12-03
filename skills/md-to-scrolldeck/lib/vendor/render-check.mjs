@@ -107,24 +107,28 @@ try {
 await page.waitForTimeout(1000);
 
 // Layer 1, trimmed to what the report needs: the dominant format by DOM signal.
-var format = await page.evaluate(function () {
+var detected = await page.evaluate(function () {
   var q = function (s) { return document.querySelectorAll(s).length; };
-  if (q('.slide, [data-slide]') >= 2) return 'slide-deck';
   var b = document.body.getBoundingClientRect();
-  if (Math.abs(b.width - 1080) < 80 && (Math.abs(b.height - 1080) < 80 || Math.abs(b.height - 1920) < 80)) return 'poster';
-  if (q('canvas') >= 1 && q('.card, [class*="card"]') >= 3) return 'dashboard';
-  if (q('[class*="timeline"]')) return 'timeline';
-  if (q('section') >= 3) return 'infographic';
-  return 'generic';
+  if (q('.slide, [data-slide]') >= 2) return ['slide-deck', b.width];
+  // The fixed-dimension sizes of type-rules.md § Single-Screen / Fixed-Dimension.
+  var fixed = [[1080, 1080], [1080, 1350], [1080, 1920], [1920, 1080]].some(function (d) {
+    return Math.abs(b.width - d[0]) < 80 && Math.abs(b.height - d[1]) < 80;
+  });
+  if (fixed) return ['poster', b.width];
+  if (q('canvas') >= 1 && q('.card, [class*="card"]') >= 3) return ['dashboard', b.width];
+  if (q('[class*="timeline"]')) return ['timeline', b.width];
+  if (q('section') >= 3) return ['infographic', b.width];
+  return ['generic', b.width];
 });
+var format = detected[0];
+var posterWidth = Math.round(detected[1]);
 console.log('format: ' + format);
-
-report('zero-console-errors', errors.length === 0, errors.length + ' error(s): ' + errors.slice(0, 3).join('; '));
 
 for (var width of [375, 768, 1440]) {
   // A fixed-dimension poster is exempt below its own width (SKILL.md principle 5).
-  if (format === 'poster' && width < 1080) {
-    report('no-overflow-' + width, null, 'fixed 1080px poster');
+  if (format === 'poster' && width < posterWidth) {
+    report('no-overflow-' + width, null, 'fixed ' + posterWidth + 'px poster');
     continue;
   }
   await page.setViewportSize({ width: width, height: 900 });
@@ -181,10 +185,11 @@ if (profile === 'viz') {
       return page.evaluate(function () {
         var html = document.documentElement;
         var start = html.className;
+        // Strip every theme-* class (a three-state toggle can leave theme-auto).
+        var base = start.replace(/(^|\s)theme-\S+/g, ' ');
         var c = {};
         for (var th of ['light', 'dark']) {
-          html.classList.remove('theme-light', 'theme-dark');
-          html.classList.add('theme-' + th);
+          html.className = (base + ' theme-' + th).trim();
           var bg = getComputedStyle(document.body).backgroundColor;
           if (bg === 'rgba(0, 0, 0, 0)') bg = getComputedStyle(html).backgroundColor;
           c[th] = { bg: bg, text: getComputedStyle(document.body).color };
@@ -234,8 +239,11 @@ if (profile === 'viz') {
         gaps.push(Math.round(sections[i].getBoundingClientRect().top - sections[i - 1].getBoundingClientRect().bottom));
       }
       if (gaps.every(function (g) { return g >= 48; })) return [true];
-      // 0.4.0's fallback: a middle section's own margin + padding counts as spacing.
-      var thin = sections.slice(1, -1).filter(function (el) {
+      // 0.4.0's fallback: a section's own margin + padding counts as spacing.
+      // Apply it to both sections around each short gap, so two touching
+      // unpadded sections cannot pass on an empty list.
+      var thin = sections.filter(function (el, i) {
+        if (!(gaps[i - 1] < 48 || gaps[i] < 48)) return false;
         var st = getComputedStyle(el);
         return parseFloat(st.marginTop) + parseFloat(st.paddingTop) +
           parseFloat(st.marginBottom) + parseFloat(st.paddingBottom) < 48;
@@ -291,15 +299,20 @@ if (profile === 'viz') {
   await page.emulateMedia({ media: 'print' });
   await check('print-hides-chrome', function () {
     return page.evaluate(function () {
-      var shown = [...document.querySelectorAll('.progress, .deck-header, .deck-nav, .next-cue')]
-        .filter(function (el) { return getComputedStyle(el).display !== 'none'; })
-        .map(function (el) { return '.' + el.classList[0]; });
+      var shown = ['.progress', '.deck-header', '.deck-nav', '.next-cue'].filter(function (s) {
+        return [...document.querySelectorAll(s)].some(function (el) { return getComputedStyle(el).display !== 'none'; });
+      });
       var snap = getComputedStyle(document.documentElement).scrollSnapType;
-      return [shown.length === 0 && snap === 'none', 'in print: visible ' + ([...new Set(shown)].join(', ') || 'none') +
+      return [shown.length === 0 && snap === 'none', 'in print: visible ' + (shown.join(', ') || 'none') +
         ', scroll-snap-type "' + snap + '"'];
     });
   });
 }
+
+// Reported last so errors thrown during the checks (an onThemeChange rebuild in
+// a timer, a resize handler) are counted, not just those on load.
+await page.waitForTimeout(300);
+report('zero-console-errors', errors.length === 0, errors.length + ' error(s): ' + errors.slice(0, 3).join('; '));
 
 await browser.close();
 var total = passed + failed;

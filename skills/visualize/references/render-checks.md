@@ -23,7 +23,7 @@ node "$_skill/lib/vendor/render-check.mjs" --profile viz <output>.html
 |------|---------|-------------|
 | 0 | Every check passed | Continue |
 | 1 | At least one `[FAIL]` | Fix the HTML, rewrite the file, run it again |
-| 2 | Usage or file error | Fix the command line |
+| 2 | Usage or file error, or the page did not load within 30s (`cannot load`) | Fix the command line; for `cannot load`, check what the page is still fetching |
 | 3 | Node, global `playwright` or its Chromium is missing. **Nothing was checked** | Tell the user the render check was skipped, and pass on the `[MISSING]` lines exactly as printed. Do not install anything yourself. Continue with delivery |
 
 `node: command not found` (shell exit 127) has the same meaning as exit 3:
@@ -51,13 +51,13 @@ generic).
 
 | Check | Pass condition | Skipped when |
 |-------|----------------|--------------|
-| `zero-console-errors` | No console error or uncaught exception on load | never |
-| `no-overflow-375` / `-768` / `-1440` | `scrollWidth` <= viewport width. A failure names the widest unclipped element | a fixed 1080px poster, below 1080px |
+| `zero-console-errors` | No console error or uncaught exception on load or during the checks (reported last) | never |
+| `no-overflow-375` / `-768` / `-1440` | `scrollWidth` <= viewport width. A failure names the widest unclipped element | a fixed-dimension poster ([type-rules.md](type-rules.md) sizes), below its own width |
 | `theme-toggle-works` | `cycleTheme()` (or the theme button) changes the `html` class | no toggle (`verify-html.sh` already fails that) |
 | `theme-colors-distinct` | In each theme, body background != text color, and the two themes have different backgrounds | no toggle |
 | `chart-container-dimensions` | Every Chart.js canvas's parent is >= 300px tall (hidden slides are not measured) | no Chart.js charts |
 | `chart-tooltips-enabled` | No chart sets `plugins.tooltip.enabled: false` | no Chart.js charts |
-| `section-spacing` | Consecutive `<section>`s are >= 48px apart, or every middle section has >= 48px of its own margin + padding | fewer than 2 sections |
+| `section-spacing` | Consecutive `<section>`s are >= 48px apart, or every section next to a shorter gap has >= 48px of its own margin + padding | fewer than 2 sections |
 | `card-padding` | Every `.card` has >= 24px padding on all sides | no `.card` |
 
 The thresholds are the same as in careerhackeralex/visualize 0.4.0. The
