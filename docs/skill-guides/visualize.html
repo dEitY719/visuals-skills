@@ -124,10 +124,7 @@
     .chip:hover { border-color: var(--accent); color: var(--accent); }
 
     /* ===== RENDER CHECK EXIT CODES ===== */
-    .exit-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
-    .exit-tab { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 600; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 16px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
-    .exit-tab:hover { background: var(--surface-hover); }
-    .exit-tab[aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
+    .exit-panel + .exit-panel { margin-top: 12px; }
     .exit-panel h4 { font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; }
     .exit-panel p { color: var(--text-secondary); font-size: 0.93rem; }
     .exit-panel .do { margin-top: 10px; color: var(--text); }
@@ -170,9 +167,7 @@
     /* ===== PRINT ===== */
     @media print {
       body { background: white !important; color: black !important; }
-      .viz-menu, .skip-to-content, .exit-tabs { display: none !important; }
-      .exit-panel[hidden] { display: block !important; }
-      .exit-panel + .exit-panel { margin-top: 12px; }
+      .viz-menu, .skip-to-content { display: none !important; }
       .reveal { opacity: 1 !important; transform: none !important; }
       .card, .rule-list li { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
       * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
@@ -441,18 +436,11 @@
       <div class="grid grid-2">
         <div class="card">
           <h3 style="margin-bottom:10px;">Exit codes</h3>
-          <p class="text-secondary" style="font-size:0.92rem; margin-bottom:14px;"><code>node "$_skill/lib/vendor/render-check.mjs" --profile viz &lt;out&gt;.html</code> — pick an exit code:</p>
-          <div class="exit-tabs" role="tablist" aria-label="render-check exit codes">
-            <button class="exit-tab" id="exitTab0" role="tab" aria-selected="true" aria-controls="exitPanel0" aria-label="Exit 0" onclick="showExit(0)">0</button>
-            <button class="exit-tab" id="exitTab1" role="tab" aria-selected="false" aria-controls="exitPanel1" aria-label="Exit 1" tabindex="-1" onclick="showExit(1)">1</button>
-            <button class="exit-tab" id="exitTab2" role="tab" aria-selected="false" aria-controls="exitPanel2" aria-label="Exit 2" tabindex="-1" onclick="showExit(2)">2</button>
-            <button class="exit-tab" id="exitTab3" role="tab" aria-selected="false" aria-controls="exitPanel3" aria-label="Exit 3" tabindex="-1" onclick="showExit(3)">3</button>
-          </div>
-          <!-- Static panels so print, PNG export and no-JS readers keep every exit code; JS only hides the unselected ones. -->
-          <div class="exit-panel" id="exitPanel0" role="tabpanel" aria-labelledby="exitTab0"><h4>Exit 0 — Every check passed</h4><p class="do">Continue.</p></div>
-          <div class="exit-panel" id="exitPanel1" role="tabpanel" aria-labelledby="exitTab1"><h4>Exit 1 — At least one [FAIL]</h4><p class="do">Fix the HTML, rewrite the file, run it again — like a verify-html failure.</p></div>
-          <div class="exit-panel" id="exitPanel2" role="tabpanel" aria-labelledby="exitTab2"><h4>Exit 2 — Usage or file error</h4><p class="do">Includes a local file that did not reach load within 30s (cannot load). Fix the command line or the file.</p></div>
-          <div class="exit-panel" id="exitPanel3" role="tabpanel" aria-labelledby="exitTab3"><h4>Exit 3 — Skipped, nothing was checked</h4><p class="do">Node, global playwright or its Chromium is missing, Chromium failed to launch ([MISSING]), or an external http(s) resource could not be fetched ([SKIP] network). Tell the user, relay the [MISSING] / [SKIP] lines exactly as printed, and continue with delivery. node: command not found (exit 127) means the same.</p></div>
+          <p class="text-secondary" style="font-size:0.92rem; margin-bottom:14px;"><code>node "$_skill/lib/vendor/render-check.mjs" --profile viz &lt;out&gt;.html</code>:</p>
+          <div class="exit-panel" id="exitPanel0"><h4>Exit 0 — Every check passed</h4><p class="do">Continue.</p></div>
+          <div class="exit-panel" id="exitPanel1"><h4>Exit 1 — At least one [FAIL]</h4><p class="do">Fix the HTML, rewrite the file, run it again — like a verify-html failure.</p></div>
+          <div class="exit-panel" id="exitPanel2"><h4>Exit 2 — Usage or file error</h4><p class="do">Includes a local file that did not reach load within 30s (cannot load). Fix the command line or the file.</p></div>
+          <div class="exit-panel" id="exitPanel3"><h4>Exit 3 — Skipped, nothing was checked</h4><p class="do">Node, global playwright or its Chromium is missing, Chromium failed to launch ([MISSING]), or an external http(s) resource could not be fetched ([SKIP] network). Tell the user, relay the [MISSING] / [SKIP] lines exactly as printed, and continue with delivery. node: command not found (exit 127) means the same.</p></div>
         </div>
         <div class="card">
           <h3 style="margin-bottom:10px;">What <code>--profile viz</code> checks</h3>
@@ -525,25 +513,6 @@
     }
     function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
     applyTheme(currentTheme);
-
-    // === Render-check exit codes ===
-    function showExit(n, focus) {
-      document.querySelectorAll('.exit-tab').forEach(function(b, i) {
-        b.setAttribute('aria-selected', i === n ? 'true' : 'false');
-        b.tabIndex = i === n ? 0 : -1;
-        if (i === n && focus) b.focus();
-      });
-      document.querySelectorAll('.exit-panel').forEach(function(p, i) { p.hidden = i !== n; });
-    }
-    document.querySelector('.exit-tabs').addEventListener('keydown', function(e) {
-      var cur = Array.prototype.indexOf.call(this.children, document.activeElement);
-      var last = this.children.length - 1;
-      var next = { ArrowRight: cur + 1, ArrowLeft: cur - 1, Home: 0, End: last }[e.key];
-      if (cur < 0 || next === undefined) return;
-      e.preventDefault();
-      showExit((next + last + 1) % (last + 1), true);
-    });
-    showExit(0);
 
     // === Scroll Reveal ===
     document.querySelectorAll('[data-reveal]').forEach(function(el) { el.classList.add('reveal'); });
