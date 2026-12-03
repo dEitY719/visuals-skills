@@ -73,12 +73,12 @@ invented figures). Keep the CDN webfont link; base64-embed only behind
 Then, in this order: (1) **one `Write` call** for the whole file — see
 `font-and-bedrock-safety.md` § 2 for why one call, no chat echo; (2) run
 `bash "$_skill/lib/vendor/verify-html.sh" --profile deck <out>.html`
-(resolve `$_skill` with the guard block atop `references/checklist.md`),
-which must exit 0 — fix and rewrite every `[FAIL]` before you report — then
-the optional `node "$_skill/lib/vendor/render-check.mjs" --profile deck <out>.html`
-(exit 3 = skipped: relay its `[MISSING]` lines) and the judgement items, both
-in `references/checklist.md`; (3) auto-open unless `--no-open` (`xdg-open`
-on Linux/WSL, `open` on macOS — never `wslview`, it errors on HTML).
+(`$_skill`: guard block atop `references/checklist.md`); it must exit 0 —
+fix and rewrite every `[FAIL]` first, never report a broken dot rail as `[OK]`.
+Optional: `node "$_skill/lib/vendor/render-check.mjs" --profile deck <out>.html`
+(exit 1: fix and re-run; exit 3: skipped, relay its `[MISSING]`/`[SKIP]` lines).
+Then the judgement items in `references/checklist.md`; (3) auto-open unless
+`--no-open` (`xdg-open` Linux/WSL, `open` macOS; never `wslview`, it errors on HTML).
 
 Report:
 

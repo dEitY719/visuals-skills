@@ -468,7 +468,8 @@
             <p>
               Fill the skeleton, write the file in one call, then run the
               skill-relative verifier, which must exit 0 — every
-              <code>[FAIL]</code> gets fixed and rewritten before you report:
+              <code>[FAIL]</code> gets fixed and rewritten before you report, and a
+              broken dot rail is never reported as <code>[OK]</code>:
             </p>
             <pre><code>bash "$_skill/lib/vendor/verify-html.sh" --profile deck &lt;out&gt;.html</code></pre>
             <p>
@@ -476,9 +477,10 @@
               <code>references/checklist.md</code> (from
               <code>CLAUDE_PLUGIN_ROOT</code>, else
               <code>HERMES_SKILL_DIR</code>). Then the optional render check
-              in headless Chromium — exit 3 means Node, a global Playwright or
-              Chromium is missing, so relay its <code>[MISSING]</code> lines and
-              go on:
+              in headless Chromium — exit 1 is a <code>[FAIL]</code> to fix and
+              re-run; exit 3 means it was skipped (Node, a global Playwright or
+              Chromium is missing, or the CDN font could not be fetched), so
+              relay its <code>[MISSING]</code>/<code>[SKIP]</code> lines and go on:
             </p>
             <pre><code>node "$_skill/lib/vendor/render-check.mjs" --profile deck &lt;out&gt;.html</code></pre>
             <p>
