@@ -77,6 +77,8 @@ sed 's|</body>|<script src="https://127.0.0.1:9/x.js"></script></body>|' "$tmp/g
 # load-time network check has already passed (#59).
 sed 's|</body>|<script>addEventListener("resize", function () { if (window.lateDone) return; window.lateDone = 1; new Image().src = "https://127.0.0.1:9/late.png"; });</script></body>|' \
     "$tmp/good.html" >"$tmp/late-offline.html"
+# ... and that late failure must not hide a real overflow FAIL as a skip.
+sed 's|<p>Two</p>|<div style="width:600px">Two</div>|' "$tmp/late-offline.html" >"$tmp/late-offline-bad.html"
 # A responsive page whose body happens to measure a poster size at 1440px
 # (max-width 1100px, 1300px tall) must still get the 375/768 checks (#59) ...
 sed -e 's|</style>|body { max-width: 1100px; margin: 0 auto; height: 1300px; }</style>|' \
@@ -126,6 +128,8 @@ else
     node "$checker" --profile viz "$tmp/offline.html"
   expect "external resource failing during the checks skips" 3 "[SKIP] network: 1 external request(s) failed, first: https://127.0.0.1:9/late.png" \
     node "$checker" --profile viz "$tmp/late-offline.html"
+  expect "late network failure keeps a real FAIL" 1 "[FAIL] no-overflow-375" \
+    node "$checker" --profile viz "$tmp/late-offline-bad.html"
   expect "responsive page is not a poster" 1 "[FAIL] no-overflow-375" node "$checker" --profile viz "$tmp/responsive.html"
   expect "fixed poster exempt below its width" 0 "[SKIP] no-overflow-375: fixed 1080px poster" \
     node "$checker" --profile viz "$tmp/poster.html"

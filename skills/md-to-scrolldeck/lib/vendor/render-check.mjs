@@ -361,8 +361,9 @@ if (profile === 'viz') {
 // a timer, a resize handler) are counted, not just those on load.
 await page.waitForTimeout(300);
 // A request that failed during the checks (an image on resize, a print-only font)
-// is this environment's fault too, not a console error to fix.
-await skipIfOffline(false);
+// is this environment's fault too, not a console error to fix - but it must not
+// turn a [FAIL] already reported above into "nothing was checked".
+if (failed === 0) await skipIfOffline(false);
 report('zero-console-errors', errors.length === 0, errors.length + ' error(s): ' + errors.slice(0, 3).join('; '));
 
 await browser.close();
