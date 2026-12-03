@@ -100,11 +100,13 @@ function report(id, ok, reason) {
 var page = await browser.newPage({ viewport: { width: 1440, height: 900 },
   ignoreHTTPSErrors: process.env.RENDER_CHECK_IGNORE_HTTPS_ERRORS === '1' });
 var errors = [];
-page.on('console', function (m) { if (m.type() === 'error') errors.push(m.text()); });
-page.on('pageerror', function (e) { errors.push(e.message); });
+// The source URL lets a failed external fetch's own console line be told apart.
+page.on('console', function (m) { if (m.type() === 'error') errors.push({ text: m.text(), url: m.location().url }); });
+page.on('pageerror', function (e) { errors.push({ text: e.message }); });
 // External loads that failed or are still pending: this environment, not the
 // page, decides those, so they make the run a skip rather than a FAIL.
 var netFailed = [];
+var netFailedUrls = new Set();
 var netPending = new Set();
 var external = function (req) { return /^https?:/i.test(req.url()); };
 page.on('request', function (req) { if (external(req)) netPending.add(req); });
@@ -113,7 +115,9 @@ page.on('requestfailed', function (req) {
   if (!external(req)) return;
   netPending.delete(req);
   var why = (req.failure() || {}).errorText || 'failed';
-  if (why !== 'net::ERR_ABORTED') netFailed.push(req.url() + ' (' + why + ')');
+  if (why === 'net::ERR_ABORTED') return;
+  netFailed.push(req.url() + ' (' + why + ')');
+  netFailedUrls.add(req.url());
 });
 async function skipIfOffline(includePending) {
   var bad = netFailed.concat(includePending ? [...netPending].map(function (r) { return r.url() + ' (no response)'; }) : []);
@@ -361,10 +365,16 @@ if (profile === 'viz') {
 // a timer, a resize handler) are counted, not just those on load.
 await page.waitForTimeout(300);
 // A request that failed during the checks (an image on resize, a print-only font)
-// is this environment's fault too, not a console error to fix - but it must not
-// turn a [FAIL] already reported above into "nothing was checked".
+// is this environment's fault: its own console line is not held against the page.
+var pageErrors = errors.filter(function (e) { return !netFailedUrls.has(e.url); }).map(function (e) { return e.text; });
+report('zero-console-errors', pageErrors.length === 0, pageErrors.length + ' error(s): ' + pageErrors.slice(0, 3).join('; '));
+// Every check passed but a fetch failed on the way: not judged (exit 3). A FAIL
+// above, a page console error included, still exits 1, with the failure noted.
 if (failed === 0) await skipIfOffline(false);
-report('zero-console-errors', errors.length === 0, errors.length + ' error(s): ' + errors.slice(0, 3).join('; '));
+else if (netFailed.length) {
+  console.log('[NOTE] network: ' + netFailed.length + ' external request(s) failed during the checks, first: ' +
+    netFailed[0] + '; a FAIL above may come from that missing resource.');
+}
 
 await browser.close();
 var total = passed + failed;

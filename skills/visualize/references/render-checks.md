@@ -72,8 +72,10 @@ the 20px timeline-card minimum from [sizing-rules.md](sizing-rules.md). The
   idles is not a failure. If any external `http(s)` request fails (offline,
   blocked, certificate error), on load or later during the checks, the run stops with `[SKIP] network` and exit
   3: the environment, not the page, is at fault, so nothing is judged. A
-  request that fails only during the checks does not hide a `[FAIL]` already
-  reported: that run still exits 1.
+  request that fails only during the checks does not hide a `[FAIL]`, a page
+  console error included: that run still exits 1, with a `[NOTE] network` line
+  naming the failed request. The failed request's own console line is not
+  counted against the page.
 - TLS certificates are checked. Behind a TLS-intercepting corporate proxy
   that re-signs HTTPS, every CDN load fails certificate validation and the
   run skips. `RENDER_CHECK_IGNORE_HTTPS_ERRORS=1` turns certificate checks
