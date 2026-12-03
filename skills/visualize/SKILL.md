@@ -5,6 +5,7 @@ description: >-
   /visuals:visualize, "visualize this", "이거 시각화해줘". 인챗 차트/Artifact 는
   built-in dataviz, Excalidraw 는 visuals:excalidraw-diagram, 세로 스크롤 덱은
   visuals:md-to-scrolldeck.
+disable-model-invocation: true
 license: MIT
 metadata:
   author: careerhackeralex

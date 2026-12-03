@@ -5,6 +5,7 @@ description: >-
   변환한다. Use for /visuals:md-to-scrolldeck, "이 md를
   프레젠테이션으로 만들어줘", "turn this report into slides", 또는 .md 를
   가리키며 슬라이드/덱 요청 시. 대시보드·인포그래픽·가로 덱은 visuals:visualize.
+disable-model-invocation: true
 license: MIT
 allowed-tools: Bash, Read, Edit, Write, Grep, Glob
 metadata:

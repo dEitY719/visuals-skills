@@ -1,6 +1,7 @@
 ---
 name: excalidraw-diagram
 description: Create an editable .excalidraw diagram JSON that argues visually. Trigger "/visuals:excalidraw-diagram" or when the user wants a diagram to edit in Excalidraw, not artifact-rendered (artifact-diagramming/mermaid). (HTML 슬라이드/대시보드는 visuals:visualize)
+disable-model-invocation: true
 license: MIT
 compatibility:
   network: required
