@@ -21,25 +21,29 @@ usage() {
 # failed every skeleton-derived file, because the required JS first-visit
 # detection spells it window.matchMedia('(prefers-color-scheme: light)').
 selftest() {
-  local self root tmp fails=0
+  local self root tmp out fails=0
   self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
   root="$(cd "$(dirname "$self")/.." && pwd)"
   tmp="$(mktemp -d)"
   # shellcheck disable=SC2064  # expand tmp now, not at trap time
   trap "rm -rf '$tmp'" EXIT
 
-  expect_line() { # <label> <profile> <file> <expected substring>
-    # Capture first: under `set -o pipefail` a failing checker run would make
-    # the pipeline non-zero even when grep matched. A here-string, not a pipe:
-    # grep -q exits at the first match and a printf still writing gets SIGPIPE.
-    local out
-    out=$(bash "$self" --profile "$2" "$3" 2>&1 || true)
-    if grep -qF -- "$4" <<<"$out"; then
+  expect_in() { # <label> <checker output> <expected substring>
+    # A here-string, not a pipe: grep -q exits at the first match and a
+    # printf still writing gets SIGPIPE.
+    if grep -qF -- "$3" <<<"$2"; then
       printf '[OK] selftest: %s\n' "$1"
     else
-      printf '[FAIL] selftest: %s -- expected output line: %s\n' "$1" "$4"
+      printf '[FAIL] selftest: %s -- expected output line: %s\n' "$1" "$3"
       fails=$((fails + 1))
     fi
+  }
+  expect_line() { # <label> <profile> <file> <expected substring>
+    # Capture first: under `set -o pipefail` a failing checker run would make
+    # the pipeline non-zero even when grep matched.
+    local out
+    out=$(bash "$self" --profile "$2" "$3" 2>&1 || true)
+    expect_in "$1" "$out" "$4"
   }
   expect_status() { # <label> <expected rc> <args...>
     local label="$1" want="$2" got=0
@@ -210,11 +214,13 @@ HTML
     awk 'BEGIN { for (i = 0; i < 40000; i++) print "<p>padding</p>" }'
     printf '%s\n' '</body></html>'
   } >"$tmp/large.html"
-  expect_line "large input: .card:hover transform still caught" viz "$tmp/large.html" \
+  # One checker run, three assertions: the file is large, so do not pay for it thrice.
+  out=$(bash "$self" --profile viz "$tmp/large.html" 2>&1 || true)
+  expect_in "large input: .card:hover transform still caught" "$out" \
     "[FAIL] .card:hover has no transform"
-  expect_line "large input: <main> landmark still found" viz "$tmp/large.html" \
+  expect_in "large input: <main> landmark still found" "$out" \
     '[OK] <main id="main-content">'
-  expect_line "large input: print .viz-menu rule still found" viz "$tmp/large.html" \
+  expect_in "large input: print .viz-menu rule still found" "$out" \
     "[OK] print hides .viz-menu"
 
   if [ "$fails" -eq 0 ]; then
@@ -291,7 +297,7 @@ count_eq() {
 }
 
 check_viz() {
-  local miss n p hits canvases imgroles flat
+  local miss n p hits canvases imgroles flat tags
 
   miss=""
   for p in theme-dark theme-light; do
@@ -327,9 +333,10 @@ check_viz() {
   # shipped exactly that and printed the hamburger onto the page.
   # Capture, then grep a here-string - never `producer | grep -q`: grep -q
   # exits at the first match, the producer still writing takes SIGPIPE, and
-  # pipefail turns a match into a miss (#53, selftest case 15). `|| true`: a
-  # bare assignment is not an if, so set -e would abort on a failing producer.
-  flat=$(print_block | tr '}' '\n' || true)
+  # pipefail turns a match into a miss (#53, selftest case 15). No `|| true`
+  # on these captures: a failing producer must abort under set -e (fail
+  # closed), never read as "no match" - for .card:hover that would be an [OK].
+  flat=$(print_block | tr '}' '\n')
   if grep -qE '(^|[^-[:alnum:]_])\.viz-menu([^-[:alnum:]_{][^{]*)?\{[^{]*display:[[:space:]]*none' <<<"$flat"; then
     ok "print hides .viz-menu"
   else
@@ -339,8 +346,8 @@ check_viz() {
   present "@media (prefers-reduced-motion)" '@media (prefers-reduced-motion'
   # Requiring the <main> tag itself, not just the id, keeps the skip-link
   # target href="#main-content" from satisfying the landmark.
-  flat=$(flatten_tags || true)
-  if grep -qE '^<main[[:space:]][^>]*id="main-content"' <<<"$flat"; then
+  tags=$(flatten_tags)
+  if grep -qE '^<main[[:space:]][^>]*id="main-content"' <<<"$tags"; then
     ok '<main id="main-content">'
   else
     bad '<main id="main-content">' 'no <main> element carrying id="main-content"'
@@ -348,7 +355,7 @@ check_viz() {
   # Two <main> elements is invalid HTML on its own; two carrying the same id is
   # a broken skip link as well. The check above is satisfied by either of them,
   # so the count has to be asserted separately.
-  n=$(grep -cE '^<main[[:space:]>]' <<<"$flat" || true)
+  n=$(grep -cE '^<main[[:space:]>]' <<<"$tags" || true)
   if [ "$n" -eq 1 ]; then
     ok "exactly one <main> (1)"
   else
@@ -358,7 +365,7 @@ check_viz() {
   # checklist.md bans a transform on .card:hover (layout shift on hover); a
   # shadow, and a border-color accent, are both fine. `.swatch-card:hover` and
   # friends are unrelated classes - requiring the literal dot excludes them.
-  flat=$(flatten_rules || true)
+  flat=$(flatten_rules)
   if grep -qE '\.card:hover[^{]*\{[^{]*transform[[:space:]]*:' <<<"$flat"; then
     bad ".card:hover has no transform" \
       "transform in the .card:hover rule; hover is shadow (and border-color), not motion"
