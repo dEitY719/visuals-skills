@@ -290,13 +290,16 @@
     // var chartsBuilt = false;
     // function buildCharts() {
     //   if (chartsBuilt || typeof Chart === 'undefined') return;
+    //   // A canvas holding a chart cannot take another: Chart.js throws "Canvas is already in use".
+    //   document.querySelectorAll('canvas').forEach(function(cv) { var old = Chart.getChart(cv); if (old) old.destroy(); });
     //   var isDark = document.documentElement.classList.contains('theme-dark');
     //   var textColor = isDark ? '#EDEDED' : '#0f172a';
     //   var borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
     //   // Create charts with theme-aware colors
     //   chartsBuilt = true;
     // }
-    // function onThemeChange() { chartsBuilt = false; buildCharts(); }
+    // // applyTheme() calls this on load, before the charts exist: only rebuild built ones.
+    // function onThemeChange() { if (!chartsBuilt) return; chartsBuilt = false; buildCharts(); }
     // window.addEventListener('load', buildCharts);
 
     // === YOUR SCRIPTS BELOW (use var for top-level variables, define onThemeChange for chart re-renders) ===
