@@ -9,7 +9,9 @@
 //   node render-check.mjs --profile viz|deck <file.html>
 //
 // Exit 0 = every check OK, 1 = a check failed, 2 = usage/file error,
-// 3 = Node, global playwright or its Chromium missing - nothing was checked.
+// 3 = skipped, nothing was checked: Node, global playwright or its Chromium
+// missing, Chromium failed to launch, or an external (http/https) resource
+// the page needs could not be fetched from this environment.
 // It never installs anything: the one-time global install is a human call.
 import { execFileSync } from 'node:child_process';
 import { statSync } from 'node:fs';
@@ -25,8 +27,9 @@ function usage(msg) {
   process.exit(2);
 }
 
-function missing(what) {
+function missing(what, hint) {
   console.log('[MISSING] ' + what);
+  if (hint) console.log(hint);
   console.log('Render check skipped (exit 3). Install once, then re-run:');
   console.log('  npm install -g playwright');
   console.log('  npx playwright install chromium');
@@ -68,7 +71,9 @@ var browser;
 try {
   browser = await chromium.launch();
 } catch (e) {
-  missing('Chromium browser for playwright (' + String(e.message).split('\n')[0] + ')');
+  // Name the real error: a sandbox or shared-library failure is not fixed by reinstalling.
+  missing('Chromium could not be launched: ' + String(e.message).split('\n')[0],
+    'If Chromium is installed, that error is the cause (sandbox, missing shared libraries: try `npx playwright install-deps chromium`).');
 }
 
 var failed = 0;
@@ -89,22 +94,48 @@ function report(id, ok, reason) {
   console.log('[FAIL] ' + id + ': ' + reason);
 }
 
-// ignoreHTTPSErrors: a TLS-inspecting corporate proxy re-signs every CDN
-// response with a CA Chromium's own store does not hold, so each Chart.js and
-// webfont load would fail. This throwaway browser holds no session or
-// credentials for certificate checks to protect.
-var page = await browser.newPage({ viewport: { width: 1440, height: 900 }, ignoreHTTPSErrors: true });
+// Certificate checks stay on unless the user opts out: behind a TLS-intercepting
+// proxy that re-signs CDN responses, RENDER_CHECK_IGNORE_HTTPS_ERRORS=1 is their
+// explicit, insecure choice. Otherwise those loads fail and the run is skipped.
+var page = await browser.newPage({ viewport: { width: 1440, height: 900 },
+  ignoreHTTPSErrors: process.env.RENDER_CHECK_IGNORE_HTTPS_ERRORS === '1' });
 var errors = [];
 page.on('console', function (m) { if (m.type() === 'error') errors.push(m.text()); });
 page.on('pageerror', function (e) { errors.push(e.message); });
+// External loads that failed or are still pending: this environment, not the
+// page, decides those, so they make the run a skip rather than a FAIL.
+var netFailed = [];
+var netPending = new Set();
+var external = function (req) { return /^https?:/i.test(req.url()); };
+page.on('request', function (req) { if (external(req)) netPending.add(req); });
+page.on('requestfinished', function (req) { netPending.delete(req); });
+page.on('requestfailed', function (req) {
+  if (!external(req)) return;
+  netPending.delete(req);
+  var why = (req.failure() || {}).errorText || 'failed';
+  if (why !== 'net::ERR_ABORTED') netFailed.push(req.url() + ' (' + why + ')');
+});
+async function skipIfOffline(includePending) {
+  var bad = netFailed.concat(includePending ? [...netPending].map(function (r) { return r.url() + ' (no response)'; }) : []);
+  if (!bad.length) return;
+  await browser.close();
+  console.log('[SKIP] network: ' + bad.length + ' external request(s) failed, first: ' + bad[0]);
+  console.log('Render check skipped (exit 3): this environment cannot fetch what the page loads, so nothing was checked.');
+  console.log('Behind a TLS-intercepting proxy, RENDER_CHECK_IGNORE_HTTPS_ERRORS=1 turns certificate checks off for this run (insecure; your call).');
+  process.exit(3);
+}
 try {
-  await page.goto(pathToFileURL(resolve(target)).href, { waitUntil: 'networkidle', timeout: 30000 });
+  await page.goto(pathToFileURL(resolve(target)).href, { waitUntil: 'load', timeout: 30000 });
 } catch (e) {
+  await skipIfOffline(true);
   await browser.close();
   console.error('render-check: cannot load ' + target + ': ' + e.message.split('\n')[0]);
   process.exit(2);
 }
+// Late fetches (charts, fonts) get a short settle; a page that never idles is not a failure.
+await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(function () {});
 await page.waitForTimeout(1000);
+await skipIfOffline(false);
 
 // Layer 1, trimmed to what the report needs: the dominant format by DOM signal.
 var detected = await page.evaluate(function () {
@@ -159,27 +190,26 @@ for (var width of [375, 768, 1440]) {
 if (profile === 'viz') {
   // Transitions would let the next getComputedStyle read the old theme.
   await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
-  var TOGGLE = '[onclick*="cycleTheme"], .theme-toggle';
-  var hasToggle = await page.evaluate(function (sel) {
-    return typeof window.cycleTheme === 'function' || !!document.querySelector(sel);
-  }, TOGGLE);
+  var hasToggle = await page.evaluate(function () {
+    return typeof window.cycleTheme === 'function' || !!document.querySelector('.theme-toggle');
+  });
   if (!hasToggle) {
     // verify-html.sh already fails a viz page with no cycleTheme(); do not count it twice.
     report('theme-toggle-works', null, 'no cycleTheme() or theme button');
     report('theme-colors-distinct', null, 'no theme toggle');
   } else {
     await check('theme-toggle-works', function () {
-      return page.evaluate(function (sel) {
+      return page.evaluate(function () {
         var html = document.documentElement;
         var before = html.className;
-        var toggle = typeof window.cycleTheme === 'function' ? window.cycleTheme : function () {
-          document.querySelector(sel).click();
-        };
-        toggle();
+        // A visible .theme-toggle is what a user clicks; else the page's cycleTheme().
+        var btn = document.querySelector('.theme-toggle');
+        var click = btn && (btn.checkVisibility() || typeof window.cycleTheme !== 'function');
+        if (click) btn.click(); else window.cycleTheme();
         var after = html.className;
-        toggle();
-        return [before !== after, 'html class unchanged after cycleTheme(): "' + before + '"'];
-      }, TOGGLE);
+        html.className = before;
+        return [before !== after, 'html class unchanged after ' + (click ? 'clicking .theme-toggle' : 'cycleTheme()') + ': "' + before + '"'];
+      });
     });
     await check('theme-colors-distinct', function () {
       return page.evaluate(function () {
@@ -231,38 +261,49 @@ if (profile === 'viz') {
   });
 
   await check('section-spacing', function () {
-    return page.evaluate(function () {
-      var sections = [...document.querySelectorAll('section')];
-      if (sections.length < 2) return [null, 'fewer than 2 <section> elements'];
-      var gaps = [];
+    return page.evaluate(function (format) {
+      // Deck slides are stacked or absolutely placed, not a vertical flow.
+      if (format === 'slide-deck') return [null, 'slide deck'];
+      // Outermost visible sections only: a nested one is part of its parent.
+      var sections = [...document.querySelectorAll('section')].filter(function (el) {
+        return !el.parentElement.closest('section') && el.getClientRects().length;
+      });
+      // Only pairs stacked one under the other; side-by-side sections in a row are not spacing.
+      var pairs = [];
       for (var i = 1; i < sections.length; i++) {
-        gaps.push(Math.round(sections[i].getBoundingClientRect().top - sections[i - 1].getBoundingClientRect().bottom));
+        var a = sections[i - 1].getBoundingClientRect();
+        var b = sections[i].getBoundingClientRect();
+        if (b.top >= a.bottom - 2 && b.left < a.right && a.left < b.right) {
+          pairs.push([sections[i - 1], sections[i], Math.round(b.top - a.bottom)]);
+        }
       }
-      if (gaps.every(function (g) { return g >= 48; })) return [true];
+      if (!pairs.length) return [null, 'no vertically stacked <section> pairs'];
       // 0.4.0's fallback: a section's own margin + padding counts as spacing.
-      // Apply it to both sections around each short gap, so two touching
-      // unpadded sections cannot pass on an empty list.
-      var thin = sections.filter(function (el, i) {
-        if (!(gaps[i - 1] < 48 || gaps[i] < 48)) return false;
+      // Both sections around a short gap need it, so two touching unpadded
+      // sections cannot pass.
+      var own = function (el) {
         var st = getComputedStyle(el);
         return parseFloat(st.marginTop) + parseFloat(st.paddingTop) +
-          parseFloat(st.marginBottom) + parseFloat(st.paddingBottom) < 48;
-      });
-      return [thin.length === 0, 'gaps ' + gaps.join('px, ') + 'px (need >= 48px)'];
-    });
+          parseFloat(st.marginBottom) + parseFloat(st.paddingBottom) >= 48;
+      };
+      var bad = pairs.filter(function (p) { return p[2] < 48 && !(own(p[0]) && own(p[1])); });
+      return [bad.length === 0, 'gaps ' + bad.map(function (p) { return p[2]; }).join('px, ') +
+        'px between unpadded sections (need >= 48px)'];
+    }, format);
   });
 
   await check('card-padding', function () {
     return page.evaluate(function () {
       var cards = [...document.querySelectorAll('.card')];
       if (!cards.length) return [null, 'no .card elements'];
-      var min = Infinity;
-      cards.forEach(function (el) {
+      // sizing-rules.md: timeline cards 20px, every other card 24px.
+      var thin = cards.filter(function (el) {
         var st = getComputedStyle(el);
-        min = Math.min(min, parseFloat(st.paddingTop), parseFloat(st.paddingRight),
-          parseFloat(st.paddingBottom), parseFloat(st.paddingLeft));
+        return Math.min(parseFloat(st.paddingTop), parseFloat(st.paddingRight),
+          parseFloat(st.paddingBottom), parseFloat(st.paddingLeft)) < (el.closest('[class*="timeline"]') ? 20 : 24);
       });
-      return [min >= 24, cards.length + ' cards, minimum padding ' + Math.round(min) + 'px (need >= 24px)'];
+      return [thin.length === 0, thin.length + ' of ' + cards.length +
+        ' cards under minimum padding (need >= 24px, >= 20px inside a timeline)'];
     });
   });
 } else {
@@ -274,7 +315,10 @@ if (profile === 'viz') {
       if (!slides.length) return [false, 'no .slide elements'];
       var short = slides.filter(function (el) { return el.offsetHeight < innerHeight - 1; });
       return [short.length === 0, short.length + ' slide(s) shorter than the viewport: ' +
-        short.slice(0, 5).map(function (el) { return '#' + el.id; }).join(', ')];
+        short.slice(0, 5).map(function (el) {
+          return el.id ? '#' + el.id : 'slide ' + (slides.indexOf(el) + 1) + ' (' + el.tagName.toLowerCase() +
+            (el.className ? '.' + el.className.trim().split(/\s+/).join('.') : '') + ')';
+        }).join(', ')];
     });
   });
   await check('scroll-snap-desktop', function () {
@@ -283,7 +327,8 @@ if (profile === 'viz') {
       var loose = [...document.querySelectorAll('.slide')].filter(function (el) {
         return getComputedStyle(el).scrollSnapAlign.indexOf('start') !== 0;
       }).length;
-      return [/mandatory/.test(snap) && loose === 0,
+      // y axis (or its logical name, block) and mandatory; x or both alone do not page a vertical deck.
+      return [/^(y|block) mandatory$/.test(snap) && loose === 0,
         'html scroll-snap-type "' + snap + '", ' + loose + ' slide(s) not aligned to start'];
     });
   });
