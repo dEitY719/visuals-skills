@@ -1,0 +1,75 @@
+# Render Checks — optional browser pass after verify-html.sh
+
+`verify-html.sh` reads the file as text. Some rules can only be judged in a
+real browser: layout at a given width, computed styles, what a script does
+when it runs. `render-check.mjs` loads the page in headless Chromium and
+checks those rules. It is an **optional** step. Run it only after
+`verify-html.sh` exits 0. It never replaces that step.
+
+Selection rule: if a rule can be judged from the text, `verify-html.sh` owns
+it. If it needs computed style or script output, `render-check.mjs` owns it.
+No rule is in both.
+
+## Run
+
+Use the same `$_skill` guard block as the one at the top of
+[checklist.md](checklist.md), then:
+
+```sh
+node "$_skill/lib/vendor/render-check.mjs" --profile viz <output>.html
+```
+
+| Exit | Meaning | What you do |
+|------|---------|-------------|
+| 0 | Every check passed | Continue |
+| 1 | At least one `[FAIL]` | Fix the HTML, rewrite the file, run it again |
+| 2 | Usage or file error | Fix the command line |
+| 3 | Node, global `playwright` or its Chromium is missing. **Nothing was checked** | Tell the user the render check was skipped, and pass on the `[MISSING]` lines exactly as printed. Do not install anything yourself. Continue with delivery |
+
+`node: command not found` (shell exit 127) has the same meaning as exit 3:
+Node is missing. A skipped render check never blocks delivery.
+
+The one-time setup is a human decision. The checker never installs anything.
+It finds Playwright through `npm root -g`, because a plain
+`import 'playwright'` cannot see a global install:
+
+```sh
+npm install -g playwright
+npx playwright install chromium
+```
+
+On a corporate network, check `npm config get registry` and the browser
+download mirror (`PLAYWRIGHT_DOWNLOAD_HOST`) before you install.
+
+## What it checks (`--profile viz`)
+
+Output lines are `[OK] <id>`, `[FAIL] <id>: <reason>`, or
+`[SKIP] <id>: <reason>` when a check does not apply. A summary line comes
+last. The first line, `format: <name>`, is a short form of 0.4.0's Layer 1
+format detection (slide-deck, poster, dashboard, timeline, infographic,
+generic).
+
+| Check | Pass condition | Skipped when |
+|-------|----------------|--------------|
+| `zero-console-errors` | No console error or uncaught exception on load | never |
+| `no-overflow-375` / `-768` / `-1440` | `scrollWidth` <= viewport width. A failure names the widest unclipped element | a fixed 1080px poster, below 1080px |
+| `theme-toggle-works` | `cycleTheme()` (or the theme button) changes the `html` class | no toggle (`verify-html.sh` already fails that) |
+| `theme-colors-distinct` | In each theme, body background != text color, and the two themes have different backgrounds | no toggle |
+| `chart-container-dimensions` | Every Chart.js canvas's parent is >= 300px tall (hidden slides are not measured) | no Chart.js charts |
+| `chart-tooltips-enabled` | No chart sets `plugins.tooltip.enabled: false` | no Chart.js charts |
+| `section-spacing` | Consecutive `<section>`s are >= 48px apart, or every middle section has >= 48px of its own margin + padding | fewer than 2 sections |
+| `card-padding` | Every `.card` has >= 24px padding on all sides | no `.card` |
+
+The thresholds are the same as in careerhackeralex/visualize 0.4.0. The
+`--profile deck` checks belong to `visuals:md-to-scrolldeck`. That skill's
+`references/checklist.md` lists them.
+
+## Notes
+
+- The page loads its CDN scripts and fonts. Offline, each failed load is a
+  console error, so `zero-console-errors` fails. That is correct: the
+  charts did not render.
+- TLS certificate errors are ignored inside this throwaway browser. A
+  corporate proxy that re-signs HTTPS would otherwise break every CDN load.
+- After a clean run, you can also do the optional visual self-check in
+  [vision-eval.md](vision-eval.md) if you have a screenshot.

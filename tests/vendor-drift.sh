@@ -1,20 +1,22 @@
 #!/bin/sh
-# Fails when a vendored copy of lib/verify-html.sh drifts from its source.
+# Fails when a vendored copy of a shared lib/ helper drifts from its source.
 # The copies exist so a single-skill install (Hermes tap, `npx skills add`)
-# still carries the verifier (#41, authoring-skills Check 17). Edit
-# lib/verify-html.sh, then re-copy it over every path listed here.
+# still carries the helpers (#41, authoring-skills Check 17). Edit the file
+# under lib/, then re-copy it over every path listed here.
 # Discovered by the reusable skill-check workflow's tests/*.sh convention.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
-src="$root/lib/verify-html.sh"
 fails=0
 # Listed, not globbed: a deleted copy must fail, not silently shrink the loop.
 for copy in skills/visualize/lib/vendor/verify-html.sh \
-            skills/md-to-scrolldeck/lib/vendor/verify-html.sh; do
-  if cmp -s "$src" "$root/$copy"; then
-    printf '[OK] %s matches lib/verify-html.sh\n' "$copy"
+            skills/md-to-scrolldeck/lib/vendor/verify-html.sh \
+            skills/visualize/lib/vendor/render-check.mjs \
+            skills/md-to-scrolldeck/lib/vendor/render-check.mjs; do
+  src="lib/${copy##*/}"
+  if cmp -s "$root/$src" "$root/$copy"; then
+    printf '[OK] %s matches %s\n' "$copy" "$src"
   else
-    printf '[FAIL] %s differs from lib/verify-html.sh (or is missing) — cp lib/verify-html.sh %s\n' "$copy" "$copy" >&2
+    printf '[FAIL] %s differs from %s (or is missing) — cp %s %s\n' "$copy" "$src" "$src" "$copy" >&2
     fails=$((fails + 1))
   fi
 done

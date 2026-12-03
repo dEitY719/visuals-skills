@@ -18,6 +18,30 @@ each `.next-cue` pointing at the *next* slide rather than any slide. Getting
 the cue chain off by one is the most common wiring bug and it is the one
 thing a count-only pass will always call `[OK]`.
 
+### Optional render check (`--profile deck`)
+
+When `verify-html.sh` exits 0, run
+`node "$_skill/lib/vendor/render-check.mjs" --profile deck <output>.html` in the
+same guard block. It loads the deck in headless Chromium and checks the
+items in this list that need a real render. `verify-html.sh` only finds
+their tokens in the text:
+
+| Check | Pass condition |
+|-------|----------------|
+| `zero-console-errors` | No console error or uncaught exception on load |
+| `no-overflow-375` / `-768` / `-1440` | No horizontal overflow at each width |
+| `slides-full-height` | Every `.slide` is at least one viewport tall at 1440x900 |
+| `scroll-snap-desktop` | Computed `html` `scroll-snap-type` is `y mandatory` and every slide aligns to `start` |
+| `scroll-snap-off-mobile` | At 375px the computed `scroll-snap-type` is `none` |
+| `print-hides-chrome` | Under print media, `.progress`, `.deck-header`, `.deck-nav` and `.next-cue` are `display: none` and snap is off |
+
+Fix every `[FAIL]`. Exit 3 means Node, a global `playwright` or its
+Chromium is missing, and nothing was checked. Tell the user the render check
+was skipped and pass on its `[MISSING]` lines exactly as printed. Never
+install anything yourself. Continue with delivery, and check those items by
+hand. Keyboard stepping is covered by the repo's `tests/scroll-deck-nav.sh`,
+not here.
+
 The remaining items need a human. Verify them by inspection of the file, not
 from memory.
 

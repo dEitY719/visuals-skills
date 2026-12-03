@@ -1146,63 +1146,52 @@ small { font-size: var(--fs-sm); }
 
 ### 9.1 Complete Dark Mode System
 
+Themes are classes on `<html>`, never `@media (prefers-color-scheme)` and never
+`[data-theme]` — the OS preference is read once, in JS, on the first visit
+(see [design-system.md](design-system.md) § Color System). Use the mandatory
+variable names, so this block drops straight into [skeleton.md](skeleton.md).
+
 ```css
-:root {
-  /* Light mode (default) */
-  color-scheme: light dark;
-
-  --surface-0: #ffffff;
-  --surface-1: #f8f9fa;
-  --surface-2: #e9ecef;
-  --text-primary: #1a1a2e;
-  --text-secondary: #6c757d;
-  --border: #dee2e6;
+html.theme-light {
+  color-scheme: light;
+  --bg: #fafaf9;
+  --surface: #ffffff;
+  --surface-hover: #f5f5f4;
+  --border: #e5e5e5;
+  --text: #1a1a1a;
+  --text-secondary: #666666;
   --accent: oklch(55% 0.25 260);
-  --shadow: rgba(0, 0, 0, 0.1);
-
-  /* Semantic tokens */
-  --success: oklch(60% 0.2 145);
+  --accent-secondary: #7c3aed;
+  --positive: oklch(60% 0.2 145);
+  --negative: oklch(55% 0.22 25);
   --warning: oklch(75% 0.18 85);
-  --danger: oklch(55% 0.22 25);
+  --shadow: rgba(0, 0, 0, 0.1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --surface-0: #0d1117;
-    --surface-1: #161b22;
-    --surface-2: #21262d;
-    --text-primary: #e6edf3;
-    --text-secondary: #8b949e;
-    --border: #30363d;
-    --accent: oklch(72% 0.18 260);
-    --shadow: rgba(0, 0, 0, 0.4);
-
-    --success: oklch(72% 0.16 145);
-    --warning: oklch(80% 0.14 85);
-    --danger: oklch(70% 0.18 25);
-  }
-}
-
-/* Manual toggle override */
-[data-theme="dark"] {
-  --surface-0: #0d1117;
-  --surface-1: #161b22;
-  --surface-2: #21262d;
-  --text-primary: #e6edf3;
-  --text-secondary: #8b949e;
+html.theme-dark {
+  color-scheme: dark;
+  --bg: #0d1117;
+  --surface: #161b22;
+  --surface-hover: #21262d;
   --border: #30363d;
+  --text: #e6edf3;
+  --text-secondary: #8b949e;
   --accent: oklch(72% 0.18 260);
+  --accent-secondary: #a78bfa;
+  --positive: oklch(72% 0.16 145);
+  --negative: oklch(70% 0.18 25);
+  --warning: oklch(80% 0.14 85);
   --shadow: rgba(0, 0, 0, 0.4);
 }
 
 /* Usage */
 body {
-  background: var(--surface-0);
-  color: var(--text-primary);
+  background: var(--bg);
+  color: var(--text);
 }
 
 .card {
-  background: var(--surface-1);
+  background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: 0 2px 8px var(--shadow);
 }
@@ -1212,20 +1201,18 @@ body {
 
 ```css
 /* Dim images slightly in dark mode */
-@media (prefers-color-scheme: dark) {
-  img:not([src*=".svg"]) {
-    filter: brightness(0.85) contrast(1.1);
-  }
+html.theme-dark img:not([src*=".svg"]) {
+  filter: brightness(0.85) contrast(1.1);
+}
 
-  /* Invert diagrams/illustrations that are black-on-white */
-  img.invertible {
-    filter: invert(1) hue-rotate(180deg) brightness(0.9);
-  }
+/* Invert diagrams/illustrations that are black-on-white */
+html.theme-dark img.invertible {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9);
+}
 
-  /* Reduce shadow intensity on elevated surfaces */
-  .elevated {
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-  }
+/* Reduce shadow intensity on elevated surfaces */
+html.theme-dark .elevated {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 ```
 

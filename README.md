@@ -154,7 +154,10 @@ workflow auto-discovers: `lib/verify-html.sh --selftest` through
 guide-versus-`SKILL.md` drift guard in
 [`tests/skill-guides.sh`](tests/skill-guides.sh), and
 [`tests/vendor-drift.sh`](tests/vendor-drift.sh), which fails when a skill's
-vendored `lib/vendor/verify-html.sh` differs from `lib/verify-html.sh`. Originally
+vendored `lib/vendor/verify-html.sh` or `lib/vendor/render-check.mjs` differs from
+its `lib/` source, and [`tests/render-check.sh`](tests/render-check.sh), which
+proves the optional Playwright render check exits 3 with install guidance where
+no global `playwright` exists (as on CI), and runs its real checks where one does. Originally
 tracked as
 [harness-skills#2](https://github.com/dEitY719/harness-skills/issues/2).
 

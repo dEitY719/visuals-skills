@@ -101,7 +101,7 @@
     }
 
     /* ===== TEAM ===== */
-    .team-card { text-align: center; padding: 24px 16px; }
+    .team-card { text-align: center; padding: 24px; }
     .team-avatar {
       width: 64px; height: 64px; border-radius: 50%;
       background: color-mix(in srgb, var(--accent) 15%, transparent);
@@ -452,7 +452,7 @@
     function showSlide(n) {
       if (n < 0 || n >= totalSlides) return;
       slides[currentSlide].classList.remove('active');
-      slides[currentSlide].classList.add(n > currentSlide ? 'prev' : '');
+      if (n > currentSlide) slides[currentSlide].classList.add('prev');
       currentSlide = n;
       slides[currentSlide].classList.remove('prev');
       slides[currentSlide].classList.add('active');
@@ -535,7 +535,8 @@
     }
     buildTractionChart();
 
-    function onThemeChange() { buildTractionChart(); }
+    // applyTheme() runs before the chart exists; only rebuild one that does.
+    function onThemeChange() { if (tractionChart) buildTractionChart(); }
 
     // === Number Counters ===
     function animateCounters() {

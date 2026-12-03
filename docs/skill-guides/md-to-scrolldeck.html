@@ -475,7 +475,14 @@
               <code>$_skill</code> is resolved by the guard block atop
               <code>references/checklist.md</code> (from
               <code>CLAUDE_PLUGIN_ROOT</code>, else
-              <code>HERMES_SKILL_DIR</code>). Then the judgement items in that
+              <code>HERMES_SKILL_DIR</code>). Then the optional render check
+              in headless Chromium — exit 3 means Node, a global Playwright or
+              Chromium is missing, so relay its <code>[MISSING]</code> lines and
+              go on:
+            </p>
+            <pre><code>node "$_skill/lib/vendor/render-check.mjs" --profile deck &lt;out&gt;.html</code></pre>
+            <p>
+              Then the judgement items in that
               checklist, open the file, and report
               <code>slides=&lt;n&gt;</code> with the <code>file://</code> URL, the
               slide-id list, and what was cut.
@@ -577,7 +584,10 @@
       <p class="sec-sub">
         Five groups, verified against the written file rather than from memory.
         The skill's vendored <code>lib/vendor/verify-html.sh --profile deck</code>
-        greps most of them; the rest are judgement calls.
+        greps most of them; the optional
+        <code>lib/vendor/render-check.mjs --profile deck</code> renders the deck to
+        check full-height slides, snap on desktop and off on phones, print
+        chrome, overflow and console errors; the rest are judgement calls.
       </p>
 
       <div class="grid grid-3">

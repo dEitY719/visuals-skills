@@ -33,8 +33,8 @@ Required positional: exactly one `<input.md>`. Flags: `--out <path>`,
 `--no-open` — full table in `references/help.md`.
 
 Missing/unreadable path → `[FAIL] visuals:md-to-scrolldeck: input not found:
-<path>` + exit 1. Two+ positionals → `[FAIL] one Markdown file per run`.
-Non-`.md` extension → `[WARN]`, not a stop.
+<path>` + exit 1. Two+ positionals → `[FAIL] one Markdown file per run`. Non-`.md`
+extension → `[WARN]`, not a stop.
 
 Output path: `--out <path>` if given, else input's dir + basename with
 `.html` (`docs/vision.md` → `docs/vision.html`); overwrite silently if it
@@ -68,15 +68,15 @@ Per-slide: pick the archetype from the outline, vary the slide treatment so no
 three are identical, write real content only (never placeholder text or
 invented figures). Keep the CDN webfont link; base64-embed only behind
 `--offline-font`, after warning — see `references/font-and-bedrock-safety.md`.
-`references/checklist.md` also lists what to never add back —
-deliberately out of scope here.
+`references/checklist.md` also lists what never to add back (out of scope here).
 
 Then, in this order: (1) **one `Write` call** for the whole file — see
 `font-and-bedrock-safety.md` § 2 for why one call, no chat echo; (2) run
 `bash "$_skill/lib/vendor/verify-html.sh" --profile deck <out>.html`
 (resolve `$_skill` with the guard block atop `references/checklist.md`),
-which must exit 0 — every `[FAIL]` gets fixed and rewritten before you
-report, never report a broken dot rail as `[OK]` — then the judgement items
+which must exit 0 — fix and rewrite every `[FAIL]` before you report — then
+the optional `node "$_skill/lib/vendor/render-check.mjs" --profile deck <out>.html`
+(exit 3 = skipped: relay its `[MISSING]` lines) and the judgement items, both
 in `references/checklist.md`; (3) auto-open unless `--no-open` (`xdg-open`
 on Linux/WSL, `open` on macOS — never `wslview`, it errors on HTML).
 

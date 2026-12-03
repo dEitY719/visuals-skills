@@ -218,7 +218,7 @@
         <span class="ico">⚠️</span>
         <div>
           <strong>Never write this HTML from scratch.</strong>
-          <p class="text-secondary" style="margin-top:4px; font-size:0.92rem;">Start from the skeleton, fill its content slot, save one file. Then <code>bash "$_skill/lib/vendor/verify-html.sh" --profile viz &lt;out&gt;.html</code> must exit 0 — <code>$_skill</code> is resolved by the guard block atop <code>references/checklist.md</code> (<code>$CLAUDE_PLUGIN_ROOT/skills/visualize</code>, else <code>$HERMES_SKILL_DIR</code>). The human-judgement items in <code>references/checklist.md</code> are checked by hand.</p>
+          <p class="text-secondary" style="margin-top:4px; font-size:0.92rem;">Start from the skeleton, fill its content slot, save one file. Then <code>bash "$_skill/lib/vendor/verify-html.sh" --profile viz &lt;out&gt;.html</code> must exit 0 — <code>$_skill</code> is resolved by the guard block atop <code>references/checklist.md</code> (<code>$CLAUDE_PLUGIN_ROOT/skills/visualize</code>, else <code>$HERMES_SKILL_DIR</code>). The human-judgement items in <code>references/checklist.md</code> are checked by hand. Optional after that: <code>node "$_skill/lib/vendor/render-check.mjs" --profile viz &lt;out&gt;.html</code> checks overflow at 375/768/1440px, the theme toggle, chart sizing and tooltips, console errors and spacing in headless Chromium — exit 3 means Node, a global Playwright or Chromium is missing, so relay its <code>[MISSING]</code> lines and continue (<code>references/render-checks.md</code>).</p>
         </div>
       </div>
 
@@ -411,7 +411,7 @@
         </div>
         <div class="step">
           <div class="sdot">5</div>
-          <div><h4>Verify</h4><p><code>bash "$_skill/lib/vendor/verify-html.sh" --profile viz &lt;out&gt;.html</code> must exit 0 (resolve <code>$_skill</code> with the guard block atop <code>references/checklist.md</code>), then the human-judgement items in <code>references/checklist.md</code>.</p></div>
+          <div><h4>Verify</h4><p><code>bash "$_skill/lib/vendor/verify-html.sh" --profile viz &lt;out&gt;.html</code> must exit 0 (resolve <code>$_skill</code> with the guard block atop <code>references/checklist.md</code>), then the human-judgement items in <code>references/checklist.md</code>. Optional render check: <code>node "$_skill/lib/vendor/render-check.mjs" --profile viz &lt;out&gt;.html</code> — exit 3 means skipped, relay its <code>[MISSING]</code> lines (<code>references/render-checks.md</code>); with a screenshot, self-score per <code>references/vision-eval.md</code>.</p></div>
         </div>
       </div>
       <p class="text-secondary" style="font-size:0.9rem;">Chart.js patterns → <code>references/chartjs-patterns.md</code> · Debugging → <code>references/debugging.md</code> · Bedrock-safe delivery → <code>references/bedrock-safe-write.md</code></p>

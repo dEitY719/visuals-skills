@@ -230,18 +230,22 @@ Reveal.initialize({
 ```css
 .slide-nav {
   position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 8px; z-index: 9998;
+  display: flex; align-items: center; gap: 4px; z-index: 9998;
+  padding: 0 8px; border-radius: 999px;
+  background: color-mix(in srgb, var(--surface), transparent 30%);
+  backdrop-filter: blur(8px);           /* floating nav stays legible over any slide */
 }
+/* 44px box = touch target (sizing-rules.md); the 16px icon stays the visual */
 .slide-nav button {
-  width: 28px; height: 28px; border-radius: 6px; background: transparent;
-  border: none; color: var(--text-secondary); cursor: pointer;
+  width: 44px; height: 44px; border-radius: 999px; background: transparent;
+  border: none; color: var(--text); cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  opacity: 0.3; transition: opacity 0.2s;
+  opacity: 0.6; transition: opacity 0.2s;
 }
-.slide-nav button:hover { opacity: 0.7; }
+.slide-nav button:hover, .slide-nav button:focus-visible { opacity: 1; }
 .slide-counter {
-  font-size: 12px; color: var(--text-secondary); font-weight: 400;
-  min-width: 40px; text-align: center; opacity: 0.35;
+  font-size: 12px; color: var(--text-secondary); font-weight: 500;
+  min-width: 40px; text-align: center;
 }
 ```
 
@@ -257,6 +261,8 @@ Also set `html, body { height: 100%; overflow: hidden; }` and `.reveal { height:
 ## Leaflet
 
 **Best for:** Interactive maps with markers, polygons, heatmaps.
+
+**Required for geographic data** — never hand-draw SVG continent or country shapes. Use OpenStreetMap tiles (or another minimal tile provider) under Leaflet.
 
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1/dist/leaflet.css">

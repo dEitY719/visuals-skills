@@ -57,6 +57,7 @@ call, and never echoes the generated HTML or `.excalidraw` JSON back into chat.
   on Linux/WSL, `open` on macOS). In a headless OpenCode session that step is a
   no-op — report the `file://` path instead.
 - `${CLAUDE_PLUGIN_ROOT}` is a Claude Code variable and is unset here. Every skill command that uses it (`excalidraw-diagram`'s render command, both HTML skills' vendored `lib/vendor/verify-html.sh` call) resolves the skill directory from `CLAUDE_PLUGIN_ROOT`, else `HERMES_SKILL_DIR`, and prints `[FAIL] skill dir unresolved` otherwise — export `CLAUDE_PLUGIN_ROOT` as the directory this plugin was installed into (the one holding `skills/`) before running it.
+- The optional render check (`lib/vendor/render-check.mjs`, after `verify-html.sh`) needs Node 18+, a global `playwright` and its Chromium. It never installs them. Exit 3 means it skipped every check: tell the user the render check was skipped, pass on its `[MISSING]` lines exactly, and continue. Delivery is never blocked by it.
 - `excalidraw-diagram` Step 5 renders the diagram to PNG with
   `uv run python render_excalidraw.py` and then reads the image back to audit
   it. If your OpenCode session cannot read images, say so and skip the visual

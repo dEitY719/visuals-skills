@@ -16,6 +16,14 @@ rendered geometry (375px overflow, minimum sizes), behaviour (hover, meaningful
 interaction, console errors), delivery, and content judgement — is why the rest
 of this list stays. Run through every item before delivering the HTML file.
 
+**Optional render check.** When `verify-html.sh` exits 0, run
+`node "$_skill/lib/vendor/render-check.mjs" --profile viz <output>.html` in the
+same guard block. It checks the items marked *(render)* below in headless
+Chromium. Fix every `[FAIL]`. Exit 3 means Node, a global `playwright` or
+its Chromium is missing and nothing was checked. Tell the user the render
+check was skipped, pass on its `[MISSING]` lines exactly, and continue. Read
+those items by hand instead. Details: [render-checks.md](render-checks.md).
+
 ## Theme & CSS
 
 - [ ] JS detects OS preference on first visit, stores in `localStorage`?
@@ -26,9 +34,9 @@ of this list stays. Run through every item before delivering the HTML file.
 
 ## Layout & Responsiveness
 
-- [ ] No horizontal overflow at 375px viewport width?
+- [ ] No horizontal overflow at 375px viewport width? *(render: `no-overflow-375/768/1440`)*
 - [ ] `@media print` hides menu, shows all content?
-- [ ] Minimum sizing rules followed — cards ≥280px, body text ≥16px, sections ≥48px spacing? (see [sizing-rules.md](sizing-rules.md))
+- [ ] Minimum sizing rules followed — cards ≥280px, body text ≥16px, sections ≥48px spacing, card padding ≥24px? (see [sizing-rules.md](sizing-rules.md)) *(render: `section-spacing`, `card-padding`)*
 
 ## Menu & Interactions
 
@@ -45,17 +53,17 @@ of this list stays. Run through every item before delivering the HTML file.
 
 ## JavaScript
 
-- [ ] `cycleTheme()` function exists and changes html class?
+- [ ] `cycleTheme()` function exists and changes html class, and both themes keep text distinct from background? *(render: `theme-toggle-works`, `theme-colors-distinct`)*
 - [ ] `toggleMenu()` function exists and closes on outside clicks?
 
 ## Charts (if using Chart.js)
 
 - [ ] Charts use `var` declarations + `onThemeChange` hook?
 - [ ] All charts wrapped with `role="img" aria-label="..."`?
-- [ ] All charts have hover tooltips enabled (never disabled)?
-- [ ] All charts have explicit container sizing (≥300px height)?
+- [ ] All charts have hover tooltips enabled (never disabled)? *(render: `chart-tooltips-enabled`)*
+- [ ] All charts have explicit container sizing (≥300px height)? *(render: `chart-container-dimensions`)*
 - [ ] `Chart.defaults.animation = false;` set immediately after CDN?
-- [ ] Zero console errors on load?
+- [ ] Zero console errors on load? *(render: `zero-console-errors`)*
 
 ## Semantic HTML
 
