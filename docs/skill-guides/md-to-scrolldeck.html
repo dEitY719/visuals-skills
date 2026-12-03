@@ -148,14 +148,13 @@
     .tbl.checks td:last-child { font-family: inherit; font-weight: 400; color: var(--text-secondary); }
     .tbl.checks td:first-child { white-space: nowrap; }
     .tbl .tbl-note { font-family: 'Inter', sans-serif; font-weight: 400; color: var(--text-secondary); }
-    .tbl code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: 0.82rem; }
+    .tbl code, .card code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: 0.82rem; }
     .exit-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px; }
     @media (max-width: 860px) { .exit-row { grid-template-columns: 1fr; } }
     .exit-code { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.85rem; }
     .exit-code.ok { color: var(--positive); } .exit-code.fail { color: var(--negative); } .exit-code.skip { color: var(--warning); }
     .card h4.ct { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
     .card p.cb { font-size: 0.9rem; color: var(--text-secondary); }
-    .card code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: 0.82rem; }
 
     /* ===== MSC (merge/split/cut) ===== */
     .msc h4 { display: flex; align-items: baseline; gap: 10px; font-size: 1.08rem; font-weight: 700; margin-bottom: 8px; }
