@@ -197,6 +197,26 @@ HTML
   expect_line "bare class=slide__sources found" deck "$tmp/sources-bare.html" \
     "[FAIL] slide__sources links absolute"
 
+  # 15. #53: the checkers must not pipe a producer into grep -q. grep -q exits
+  #     at its first match; under pipefail the producer, still writing, takes
+  #     SIGPIPE and the if reads a match as a miss. Each match sits at the
+  #     front of ~1 MB of padding, far past one pipe buffer, so a piped
+  #     checker loses that race on nearly every run instead of now and then.
+  { printf '%s\n' '<html class="theme-dark"><body><main id="main-content">x</main>' \
+      '<style>.theme-light{color:#000}' '.card:hover { transform: translateY(-2px); }' \
+      '@media print { .viz-menu { display: none; }'
+    awk 'BEGIN { for (i = 0; i < 40000; i++) print ".pad { color: #000; }" }'
+    printf '%s\n' '}</style>'
+    awk 'BEGIN { for (i = 0; i < 40000; i++) print "<p>padding</p>" }'
+    printf '%s\n' '</body></html>'
+  } >"$tmp/large.html"
+  expect_line "large input: .card:hover transform still caught" viz "$tmp/large.html" \
+    "[FAIL] .card:hover has no transform"
+  expect_line "large input: <main> landmark still found" viz "$tmp/large.html" \
+    '[OK] <main id="main-content">'
+  expect_line "large input: print .viz-menu rule still found" viz "$tmp/large.html" \
+    "[OK] print hides .viz-menu"
+
   if [ "$fails" -eq 0 ]; then
     printf '[OK] verify-html selftest: all cases passed\n'
     exit 0
@@ -271,7 +291,7 @@ count_eq() {
 }
 
 check_viz() {
-  local miss n p hits canvases imgroles
+  local miss n p hits canvases imgroles flat
 
   miss=""
   for p in theme-dark theme-light; do
@@ -305,8 +325,11 @@ check_viz() {
   present "@media print" '@media print'
   # `display: revert` restores the UA default, it does not hide - the skeleton
   # shipped exactly that and printed the hamburger onto the page.
-  if print_block | tr '}' '\n' |
-     grep -qE '(^|[^-[:alnum:]_])\.viz-menu([^-[:alnum:]_{][^{]*)?\{[^{]*display:[[:space:]]*none'; then
+  # Capture, then grep a here-string - never `producer | grep -q`: grep -q
+  # exits at the first match, the producer still writing takes SIGPIPE, and
+  # pipefail turns a match into a miss (#53, selftest case 15).
+  flat=$(print_block | tr '}' '\n')
+  if grep -qE '(^|[^-[:alnum:]_])\.viz-menu([^-[:alnum:]_{][^{]*)?\{[^{]*display:[[:space:]]*none' <<<"$flat"; then
     ok "print hides .viz-menu"
   else
     bad "print hides .viz-menu" \
@@ -315,7 +338,8 @@ check_viz() {
   present "@media (prefers-reduced-motion)" '@media (prefers-reduced-motion'
   # Requiring the <main> tag itself, not just the id, keeps the skip-link
   # target href="#main-content" from satisfying the landmark.
-  if flatten_tags | grep -qE '^<main[[:space:]][^>]*id="main-content"'; then
+  flat=$(flatten_tags)
+  if grep -qE '^<main[[:space:]][^>]*id="main-content"' <<<"$flat"; then
     ok '<main id="main-content">'
   else
     bad '<main id="main-content">' 'no <main> element carrying id="main-content"'
@@ -323,7 +347,7 @@ check_viz() {
   # Two <main> elements is invalid HTML on its own; two carrying the same id is
   # a broken skip link as well. The check above is satisfied by either of them,
   # so the count has to be asserted separately.
-  n=$(flatten_tags | grep -cE '^<main[[:space:]>]' || true)
+  n=$(grep -cE '^<main[[:space:]>]' <<<"$flat" || true)
   if [ "$n" -eq 1 ]; then
     ok "exactly one <main> (1)"
   else
@@ -333,7 +357,8 @@ check_viz() {
   # checklist.md bans a transform on .card:hover (layout shift on hover); a
   # shadow, and a border-color accent, are both fine. `.swatch-card:hover` and
   # friends are unrelated classes - requiring the literal dot excludes them.
-  if flatten_rules | grep -qE '\.card:hover[^{]*\{[^{]*transform[[:space:]]*:'; then
+  flat=$(flatten_rules)
+  if grep -qE '\.card:hover[^{]*\{[^{]*transform[[:space:]]*:' <<<"$flat"; then
     bad ".card:hover has no transform" \
       "transform in the .card:hover rule; hover is shadow (and border-color), not motion"
   else
