@@ -61,7 +61,7 @@ call, and never echoes the generated HTML or `.excalidraw` JSON back into chat.
 - `excalidraw-diagram` Step 5 renders the diagram to PNG with
   `uv run python render_excalidraw.py` and then reads the image back to audit
   it. If your OpenCode session cannot read images, say so and skip the visual
-  audit rather than claiming all 27 quality items passed.
+  audit rather than claiming all 23 quality items passed.
 
 ## Troubleshooting
 

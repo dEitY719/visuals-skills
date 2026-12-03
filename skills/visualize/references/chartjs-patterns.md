@@ -167,6 +167,7 @@ function buildCharts() {
 
 // STEP 5: Theme change handler
 function onThemeChange() {
+  if (!chartsBuilt) return; // applyTheme() calls this on load, before the charts exist
   chartsBuilt = false;
   setTimeout(buildCharts, 100); // Short delay for CSS variable updates
 }
