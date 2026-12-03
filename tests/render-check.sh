@@ -79,6 +79,8 @@ sed 's|</body>|<script>addEventListener("resize", function () { if (window.lateD
     "$tmp/good.html" >"$tmp/late-offline.html"
 # ... and that late failure must not hide a real overflow FAIL as a skip.
 sed 's|<p>Two</p>|<div style="width:600px">Two</div>|' "$tmp/late-offline.html" >"$tmp/late-offline-bad.html"
+# ... nor a console error of the page's own.
+sed 's|^var current|console.error("boom"); var current|' "$tmp/late-offline.html" >"$tmp/late-offline-boom.html"
 # A responsive page whose body happens to measure a poster size at 1440px
 # (max-width 1100px, 1300px tall) must still get the 375/768 checks (#59) ...
 sed -e 's|</style>|body { max-width: 1100px; margin: 0 auto; height: 1300px; }</style>|' \
@@ -128,8 +130,14 @@ else
     node "$checker" --profile viz "$tmp/offline.html"
   expect "external resource failing during the checks skips" 3 "[SKIP] network: 1 external request(s) failed, first: https://127.0.0.1:9/late.png" \
     node "$checker" --profile viz "$tmp/late-offline.html"
-  expect "late network failure keeps a real FAIL" 1 "[FAIL] no-overflow-375" \
-    node "$checker" --profile viz "$tmp/late-offline-bad.html"
+  rc=0
+  node "$checker" --profile viz "$tmp/late-offline-bad.html" >"$tmp/out" 2>&1 || rc=$?
+  if [ "$rc" -eq 1 ]; then ok "late network failure keeps a real FAIL"; else bad "late network failure + overflow: exit $rc, expected 1"; fi
+  for want in "[FAIL] no-overflow-375" "[OK] zero-console-errors" "[NOTE] network: 1 external request(s) failed during the checks"; do
+    if grep -qF -- "$want" "$tmp/out"; then ok "late failure output has '$want'"; else bad "late failure output lacks '$want'"; fi
+  done
+  expect "late network failure keeps a page console error" 1 "[FAIL] zero-console-errors: 1 error(s): boom" \
+    node "$checker" --profile viz "$tmp/late-offline-boom.html"
   expect "responsive page is not a poster" 1 "[FAIL] no-overflow-375" node "$checker" --profile viz "$tmp/responsive.html"
   expect "fixed poster exempt below its width" 0 "[SKIP] no-overflow-375: fixed 1080px poster" \
     node "$checker" --profile viz "$tmp/poster.html"
