@@ -28,7 +28,7 @@ their tokens in the text:
 
 | Check | Pass condition |
 |-------|----------------|
-| `zero-console-errors` | No console error or uncaught exception on load |
+| `zero-console-errors` | No console error or uncaught exception on load or during the checks (reported last) |
 | `no-overflow-375` / `-768` / `-1440` | No horizontal overflow at each width |
 | `slides-full-height` | Every `.slide` is at least one viewport tall at 1440x900 |
 | `scroll-snap-desktop` | Computed `html` `scroll-snap-type` is `y mandatory` and every slide aligns to `start` |
