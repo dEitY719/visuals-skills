@@ -147,6 +147,7 @@
     .tbl td:last-child { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--accent); }
     .tbl.checks td:last-child { font-family: inherit; font-weight: 400; color: var(--text-secondary); }
     .tbl.checks td:first-child { white-space: nowrap; }
+    .tbl .tbl-note { font-family: 'Inter', sans-serif; font-weight: 400; color: var(--text-secondary); }
     .tbl code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: 0.82rem; }
     .exit-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px; }
     @media (max-width: 860px) { .exit-row { grid-template-columns: 1fr; } }
@@ -567,7 +568,7 @@ file://&lt;absolute-path&gt;</code></pre>
           <tr><td>under 150 lines</td><td>5&ndash;8 slides</td></tr>
           <tr><td>150&ndash;400 lines</td><td>8&ndash;13 slides</td></tr>
           <tr><td>400&ndash;800 lines</td><td>12&ndash;18 slides</td></tr>
-          <tr><td>over 800 lines</td><td>15&ndash;20 slides, and ask the user whether to split</td></tr>
+          <tr><td>over 800 lines</td><td>15&ndash;20 slides<span class="tbl-note">, and ask the user whether to split</span></td></tr>
         </tbody>
       </table>
       </div>
