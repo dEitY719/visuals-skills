@@ -128,7 +128,7 @@
     /* ===== CHROME CHIPS ===== */
     .chips { display: flex; flex-wrap: wrap; gap: 10px; }
     .chip { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px; font-size: 0.88rem; font-weight: 500; transition: all 0.18s; }
-    .chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
 
     /* ===== FLAG LIST ===== */
     .rule-list { list-style: none; display: grid; gap: 14px; }
@@ -145,6 +145,16 @@
     .tbl thead th { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-secondary); background: var(--surface-hover); }
     .tbl tbody tr:last-child td { border-bottom: none; }
     .tbl td:last-child { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--accent); }
+    .tbl.checks td:last-child { font-family: inherit; font-weight: 400; color: var(--text-secondary); }
+    .tbl.checks td:first-child { white-space: nowrap; }
+    .tbl code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: 0.82rem; }
+    .exit-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 22px; }
+    @media (max-width: 860px) { .exit-row { grid-template-columns: 1fr; } }
+    .exit-code { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.85rem; }
+    .exit-code.ok { color: var(--positive); } .exit-code.fail { color: var(--negative); } .exit-code.skip { color: var(--warning); }
+    .card h4.ct { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .card p.cb { font-size: 0.9rem; color: var(--text-secondary); }
+    .card code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: 0.82rem; }
 
     /* ===== MSC (merge/split/cut) ===== */
     .msc h4 { display: flex; align-items: baseline; gap: 10px; font-size: 1.08rem; font-weight: 700; margin-bottom: 8px; }
@@ -335,7 +345,7 @@
             Run the shared verifier with <code>--profile deck</code> against the
             file just written. Every <code>[FAIL]</code> is fixed and rewritten
             first — never report a broken dot rail as <code>[OK]</code>. Waived
-            checklist items are <code>[WARN]</code>, never silent.
+            checklist items are <code>[WARN] &lt;item&gt;: &lt;reason&gt;</code>, never silent.
           </p>
           <span class="tag-critical">Critical</span>
         </div>
@@ -439,8 +449,14 @@
           <div>
             <h4>Parse arguments and validate the input</h4>
             <p>
-              Resolve the output path, confirm the source is readable, and stop
-              early on a missing file or a second positional.
+              Exactly one <code>&lt;input.md&gt;</code>. A missing or unreadable
+              path stops with <code>[FAIL] visuals:md-to-scrolldeck: input not found: &lt;path&gt;</code>;
+              two or more positionals stop with
+              <code>[FAIL] one Markdown file per run</code>; a non-<code>.md</code>
+              extension is only a <code>[WARN]</code>. The output path is
+              <code>--out</code> if given, else the input's directory and basename
+              with <code>.html</code>. An existing file is overwritten silently,
+              but the final report says so.
             </p>
           </div>
         </div>
@@ -454,11 +470,14 @@
               <code>●</code> table as a matrix — and print the nav-dot outline
               with source line ranges and the cut list. Before printing, the
               ranges are checked against the file's line count; one past the end
-              is <code>[FAIL]</code> and the outline is fixed first. Fewer than
-              5 beats warns that a <code>visuals:visualize</code> one-pager fits
-              better; more than 20 proposes a scope cut rather than silently
-              building 30 slides.
+              is <code>[FAIL]</code> and the outline is fixed first.
             </p>
+            <ul class="rule-list" style="margin-top:12px;">
+              <li><span class="k">--outline-only</span><span class="v">Stop here.</span></li>
+              <li><span class="k">&lt; 5 beats</span><span class="v"><code>[WARN] too short — visuals:visualize one-pager fits better</code>, and ask before continuing.</span></li>
+              <li><span class="k">&gt; 20 beats</span><span class="v">Propose a scope cut; never silently build 30 slides.</span></li>
+              <li><span class="k">otherwise</span><span class="v">Continue without waiting for approval. The printed outline is what lets the user interrupt, not a blocking prompt.</span></li>
+            </ul>
           </div>
         </div>
         <div class="step">
@@ -466,10 +485,13 @@
           <div>
             <h4>Build, write once, verify, deliver</h4>
             <p>
-              Fill the skeleton, write the file in one call, then run the
-              skill-relative verifier, which must exit 0 — every
-              <code>[FAIL]</code> gets fixed and rewritten before you report, and a
-              broken dot rail is never reported as <code>[OK]</code>:
+              Copy <code>references/scroll-deck-skeleton.md</code> and replace its
+              <code>YOUR ... HERE</code> tokens. Per slide: take the archetype from
+              the outline, vary the treatment so no three are identical, and write
+              real content only. Then, in order: (1) one <code>Write</code> call
+              for the whole file; (2) run the skill-relative verifier, which must
+              exit 0 — fix and rewrite every <code>[FAIL]</code> first, and never
+              report a broken dot rail as <code>[OK]</code>:
             </p>
             <pre><code>bash "$_skill/lib/vendor/verify-html.sh" --profile deck &lt;out&gt;.html</code></pre>
             <p>
@@ -479,15 +501,21 @@
               <code>HERMES_SKILL_DIR</code>). Then the optional render check
               in headless Chromium — exit 1 is a <code>[FAIL]</code> to fix and
               re-run; exit 3 means it was skipped (Node, a global Playwright or
-              Chromium is missing, or the CDN font could not be fetched), so
-              relay its <code>[MISSING]</code>/<code>[SKIP]</code> lines and go on:
+              Chromium is missing or will not launch, or the deck's CDN font could
+              not be fetched), so relay its <code>[MISSING]</code>/<code>[SKIP]</code>
+              lines exactly as printed and go on:
             </p>
             <pre><code>node "$_skill/lib/vendor/render-check.mjs" --profile deck &lt;out&gt;.html</code></pre>
             <p>
-              Then the judgement items in that
-              checklist, open the file, and report
-              <code>slides=&lt;n&gt;</code> with the <code>file://</code> URL, the
-              slide-id list, and what was cut.
+              Then the judgement items in <code>references/checklist.md</code>;
+              (3) auto-open unless <code>--no-open</code>. The report:
+            </p>
+            <pre><code>[OK] visuals:md-to-scrolldeck slides=&lt;n&gt; out=&lt;path&gt;
+file://&lt;absolute-path&gt;</code></pre>
+            <p>
+              followed by the slide-id list and what was cut, and the next step:
+              review the deck, or re-run with <code>--slides &lt;n&gt;</code> /
+              <code>--outline-only</code> to adjust the curation before another build.
             </p>
           </div>
         </div>
@@ -525,6 +553,7 @@
             <li>Reference lists and link dumps</li>
             <li>A caveat only the author cares about</li>
             <li>Anything repeating a point already made</li>
+            <li>Exception: a kept paragraph's trailing citation links move to its source strip</li>
           </ul>
         </div>
       </div>
@@ -532,13 +561,13 @@
       <div class="tbl-wrap">
       <table class="tbl">
         <thead>
-          <tr><th scope="col">Source length</th><th scope="col">What that usually means</th><th scope="col">Typical deck</th></tr>
+          <tr><th scope="col">Source length</th><th scope="col">Typical deck</th></tr>
         </thead>
         <tbody>
-          <tr><td>under 150 lines</td><td>Often a better one-pager than a deck</td><td>5&ndash;8 slides</td></tr>
-          <tr><td>150&ndash;400 lines</td><td>The comfortable range</td><td>8&ndash;13 slides</td></tr>
-          <tr><td>400&ndash;800 lines</td><td>Cutting starts to matter a lot</td><td>12&ndash;18 slides</td></tr>
-          <tr><td>over 800 lines</td><td>Ask whether to split the document first</td><td>15&ndash;20 slides</td></tr>
+          <tr><td>under 150 lines</td><td>5&ndash;8 slides</td></tr>
+          <tr><td>150&ndash;400 lines</td><td>8&ndash;13 slides</td></tr>
+          <tr><td>400&ndash;800 lines</td><td>12&ndash;18 slides</td></tr>
+          <tr><td>over 800 lines</td><td>15&ndash;20 slides, and ask the user whether to split</td></tr>
         </tbody>
       </table>
       </div>
@@ -577,6 +606,9 @@
         <span class="chip"><code>aria-labelledby</code> per slide</span>
         <span class="chip">Snap disabled under 767px</span>
         <span class="chip">Korean <code>word-break: keep-all</code></span>
+        <span class="chip"><code>&lt;noscript&gt;</code> note</span>
+        <span class="chip"><code>aria-current="step"</code> on the active dot</span>
+        <span class="chip"><code>.slide__sources</code> citation strip</span>
       </div>
     </section>
 
@@ -584,70 +616,111 @@
     <section data-reveal>
       <div class="sec-head"><span class="sec-num">07</span><h2>Pre-flight checklist</h2></div>
       <p class="sec-sub">
-        Five groups, verified against the written file rather than from memory.
-        The skill's vendored <code>lib/vendor/verify-html.sh --profile deck</code>
-        greps most of them; the optional
-        <code>lib/vendor/render-check.mjs --profile deck</code> renders the deck to
-        check full-height slides, snap on desktop and off on phones, print
-        chrome, overflow and console errors; the rest are judgement calls.
+        Verified against the written file, not from memory. The vendored
+        <code>lib/vendor/verify-html.sh --profile deck</code> codes every
+        mechanical item and prints its own labels; the optional render check
+        covers what needs a real render; the six groups below are the rest.
       </p>
 
       <div class="grid grid-3">
         <div class="card">
-          <h4 style="font-size:1.05rem;font-weight:700;margin-bottom:8px;">Curation</h4>
-          <p class="text-secondary" style="font-size:0.9rem;">
+          <h4 class="ct">Curation</h4>
+          <p class="cb">
             Outline shown before any HTML; 5 to 20 slides matching that outline;
             narrative beats rather than a heading copy; cuts reported, citation
-            links kept in a source strip; every slide traceable to line-checked
-            source ranges; <code>●</code> tables as a matrix with a phone list;
-            headlines read as a story; one idea per slide; treatments alternate.
+            links kept in a source strip that opens in a new tab with
+            <code>rel="noopener noreferrer"</code>; every slide traceable to
+            line-checked source ranges; <code>●</code> tables as a matrix with a
+            phone list; headlines read as a story; one idea per slide, headline
+            about 10 words, body about 40; no three identical treatments in a row.
           </p>
         </div>
         <div class="card">
-          <h4 style="font-size:1.05rem;font-weight:700;margin-bottom:8px;">Scroll chrome</h4>
-          <p class="text-secondary" style="font-size:0.9rem;">
-            Snap type and align present; dot count equals slide count in the same
-            order; progress bar wired to <code>updateProgress()</code>; counter
-            reads the real total; observer sets the active slide; keys navigate;
-            every slide but the last has a cue pointing at the next one.
+          <h4 class="ct">Scroll chrome</h4>
+          <p class="cb">
+            <code>y mandatory</code> snap with <code>start</code> align and no smooth
+            scrolling or <code>snap-stop</code>; progress bar wired to
+            <code>updateProgress()</code>; counter reads the real total;
+            observer sets the slide on the viewport's centre line; arrow, page,
+            space, Home and End keys navigate; in-page links go through
+            <code>goTo()</code> and move focus.
           </p>
         </div>
         <div class="card">
-          <h4 style="font-size:1.05rem;font-weight:700;margin-bottom:8px;">Accessibility</h4>
-          <p class="text-secondary" style="font-size:0.9rem;">
+          <h4 class="ct">Accessibility and resilience</h4>
+          <p class="cb">
             Reduced-motion media query disables animation; content visible without
-            JS; every slide has <code>aria-labelledby</code> matching its own
-            heading id; <code>&lt;html lang&gt;</code> matches the source; no
-            horizontal overflow at 375px.
+            JS, with a <code>&lt;noscript&gt;</code> note; every slide has
+            <code>aria-labelledby</code> matching its own heading id;
+            <code>&lt;html lang&gt;</code> matches the source; no horizontal
+            overflow at 375px; snap disabled under 767px.
           </p>
         </div>
         <div class="card">
-          <h4 style="font-size:1.05rem;font-weight:700;margin-bottom:8px;">Print</h4>
-          <p class="text-secondary" style="font-size:0.9rem;">
+          <h4 class="ct">Print</h4>
+          <p class="cb">
             Snap turned off; progress bar, header, dot rail and cues hidden; every
             slide breaking onto its own page; reveal animations forced visible;
             dark slides setting <code>print-color-adjust: exact</code>.
           </p>
         </div>
         <div class="card">
-          <h4 style="font-size:1.05rem;font-weight:700;margin-bottom:8px;">Out of scope</h4>
-          <p class="text-secondary" style="font-size:0.9rem;">
+          <h4 class="ct">Out of scope</h4>
+          <p class="cb">
             Fails if present: a <code>.viz-menu</code> hamburger, a theme toggle or
-            <code>.theme-dark</code> class, PNG export or the
-            <code>html-to-image</code> CDN script, or a base64
+            <code>.theme-dark</code> / <code>.theme-light</code> class, PNG export
+            or the <code>html-to-image</code> CDN script, or a base64
             <code>@font-face</code> the user did not ask for.
           </p>
         </div>
         <div class="card">
-          <h4 style="font-size:1.05rem;font-weight:700;margin-bottom:8px;">The common bug</h4>
-          <p class="text-secondary" style="font-size:0.9rem;">
-            Getting the cue chain off by one. The verifier cross-checks what a
-            plain grep cannot: every dot <code>href</code> resolving to a real
-            slide id in slide order, and each <code>.next-cue</code> pointing at
-            the <em>next</em> slide rather than any slide.
+          <h4 class="ct">Delivery</h4>
+          <p class="cb">
+            Every rule in <code>font-and-bedrock-safety.md</code> § 2 met — one
+            <code>Write</code>, no HTML in chat — and the output path is the
+            input's directory and basename with <code>.html</code> unless the user
+            gave one.
           </p>
         </div>
       </div>
+
+      <div class="callout" style="margin-top: 22px;">
+        <p>
+          <strong>The common bug:</strong> getting the cue chain off by one. The
+          verifier cross-checks what a plain grep cannot — every dot
+          <code>href</code> resolving to a real slide id in slide order, and each
+          <code>.next-cue</code> pointing at the <em>next</em> slide rather than
+          any slide. A count-only pass will always call it <code>[OK]</code>.
+        </p>
+      </div>
+
+      <h3 style="margin: 44px 0 10px;">Optional render check</h3>
+      <p class="sec-sub" style="margin-bottom: 18px;">
+        After <code>verify-html.sh</code> exits 0, <code>render-check.mjs --profile deck</code>
+        loads the deck in headless Chromium and checks what the verifier can only
+        find as text.
+      </p>
+      <div class="tbl-wrap">
+      <table class="tbl checks">
+        <thead><tr><th scope="col">Check</th><th scope="col">Pass condition</th></tr></thead>
+        <tbody>
+          <tr><td><code>zero-console-errors</code></td><td>No console error or uncaught exception on load or during the checks (reported last)</td></tr>
+          <tr><td><code>no-overflow-375</code> / <code>-768</code> / <code>-1440</code></td><td>No horizontal overflow at each width</td></tr>
+          <tr><td><code>slides-full-height</code></td><td>Every <code>.slide</code> is at least one viewport tall at 1440x900</td></tr>
+          <tr><td><code>scroll-snap-desktop</code></td><td>Computed <code>html</code> <code>scroll-snap-type</code> is <code>y mandatory</code> (or <code>block mandatory</code>; <code>x</code>/<code>both</code> fail) and every slide aligns to <code>start</code></td></tr>
+          <tr><td><code>scroll-snap-off-mobile</code></td><td>At 375px the computed <code>scroll-snap-type</code> is <code>none</code></td></tr>
+          <tr><td><code>print-hides-chrome</code></td><td>Under print media, <code>.progress</code>, <code>.deck-header</code>, <code>.deck-nav</code> and <code>.next-cue</code> are <code>display: none</code> and snap is off</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <div class="exit-row">
+        <div class="card"><span class="exit-code ok">exit 0</span><p class="cb">Every render check passed. Continue to the judgement items.</p></div>
+        <div class="card"><span class="exit-code fail">exit 1</span><p class="cb">A <code>[FAIL]</code>. Fix it and run the check again.</p></div>
+        <div class="card"><span class="exit-code skip">exit 3</span><p class="cb">Skipped, nothing checked. Tell the user, relay its <code>[MISSING]</code> / <code>[SKIP]</code> lines exactly as printed, never install anything, check those items by hand, and continue with delivery.</p></div>
+      </div>
+      <p class="text-secondary" style="margin-top: 16px; font-size: 0.9rem;">
+        Keyboard stepping is not covered here; the repo's <code>tests/scroll-deck-nav.sh</code> covers it.
+      </p>
     </section>
 
     <!-- 08 · RELATED -->
@@ -710,6 +783,7 @@
       document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
       localStorage.setItem('viz-theme', t);
       currentTheme = t;
+      if (typeof onThemeChange === 'function') onThemeChange();
     }
     function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
     applyTheme(currentTheme);

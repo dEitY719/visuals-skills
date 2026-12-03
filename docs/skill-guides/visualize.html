@@ -121,7 +121,20 @@
     /* ===== TYPES CHIPS ===== */
     .chips { display: flex; flex-wrap: wrap; gap: 10px; }
     .chip { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px; font-size: 0.88rem; font-weight: 500; transition: all 0.18s; }
-    .chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ===== RENDER CHECK EXIT CODES ===== */
+    .exit-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .exit-tab { font-family: 'JetBrains Mono', monospace; font-size: 0.9rem; font-weight: 600; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 8px 16px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+    .exit-tab:hover { background: var(--surface-hover); }
+    .exit-tab[aria-selected="true"] { border-color: var(--accent); color: var(--accent); }
+    .exit-panel h4 { font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; }
+    .exit-panel p { color: var(--text-secondary); font-size: 0.93rem; }
+    .exit-panel .do { margin-top: 10px; color: var(--text); }
+    .exit-panel code, .check-list code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: 0.82rem; overflow-wrap: anywhere; }
+    .check-list { list-style: none; display: grid; gap: 10px; }
+    .check-list li { font-size: 0.92rem; color: var(--text-secondary); }
+    .check-list li code { color: var(--text); }
 
     /* ===== OUTPUT RULES LIST ===== */
     .rule-list { list-style: none; display: grid; gap: 14px; }
@@ -205,6 +218,8 @@
         <span class="pill"><strong>Author</strong> careerhackeralex</span>
         <span class="pill"><strong>Category</strong> document-creation</span>
         <span class="pill"><strong>Model</strong> sonnet tier</span>
+        <span class="pill"><strong>Invocation</strong> user-entry only</span>
+        <span class="pill"><strong>Help</strong> <code>-h</code> · <code>--help</code> · <code>help</code></span>
         <span class="pill"><strong>Tags</strong> visualization · html · slides · dashboard · infographic</span>
       </div>
     </header>
@@ -218,7 +233,7 @@
         <span class="ico">⚠️</span>
         <div>
           <strong>Never write this HTML from scratch.</strong>
-          <p class="text-secondary" style="margin-top:4px; font-size:0.92rem;">Start from the skeleton, fill its content slot, save one file. Then <code>bash "$_skill/lib/vendor/verify-html.sh" --profile viz &lt;out&gt;.html</code> must exit 0 — <code>$_skill</code> is resolved by the guard block atop <code>references/checklist.md</code> (<code>$CLAUDE_PLUGIN_ROOT/skills/visualize</code>, else <code>$HERMES_SKILL_DIR</code>). The human-judgement items in <code>references/checklist.md</code> are checked by hand. Optional after that: <code>node "$_skill/lib/vendor/render-check.mjs" --profile viz &lt;out&gt;.html</code> checks overflow at 375/768/1440px, the theme toggle, chart sizing and tooltips, console errors and spacing in headless Chromium — its <code>[FAIL]</code>s (exit 1) are fixed and re-run like verify-html's; exit 3 means skipped (Node, a global Playwright or Chromium is missing, or an external resource could not be fetched), so relay its <code>[MISSING]</code>/<code>[SKIP]</code> lines and continue (<code>references/render-checks.md</code>).</p>
+          <p class="text-secondary" style="margin-top:4px; font-size:0.92rem;">Start from the skeleton, fill its content slot, save one file. Then <code>bash "$_skill/lib/vendor/verify-html.sh" --profile viz &lt;out&gt;.html</code> must exit 0 — <code>$_skill</code> is resolved by the guard block atop <code>references/checklist.md</code> (<code>$CLAUDE_PLUGIN_ROOT/skills/visualize</code>, else <code>$HERMES_SKILL_DIR</code>). The human-judgement items in <code>references/checklist.md</code> are checked by hand. An optional browser render check follows it — see section 08.</p>
         </div>
       </div>
 
@@ -411,15 +426,48 @@
         </div>
         <div class="step">
           <div class="sdot">5</div>
-          <div><h4>Verify</h4><p><code>bash "$_skill/lib/vendor/verify-html.sh" --profile viz &lt;out&gt;.html</code> must exit 0 (resolve <code>$_skill</code> with the guard block atop <code>references/checklist.md</code>), then the human-judgement items in <code>references/checklist.md</code>. Optional render check: <code>node "$_skill/lib/vendor/render-check.mjs" --profile viz &lt;out&gt;.html</code> — its <code>[FAIL]</code>s (exit 1) are fixed and re-run like verify-html's; exit 3 means skipped (no Node/Playwright/Chromium, or no network), relay its <code>[MISSING]</code>/<code>[SKIP]</code> lines (<code>references/render-checks.md</code>); with a screenshot, self-score per <code>references/vision-eval.md</code>.</p></div>
+          <div><h4>Verify</h4><p><code>bash "$_skill/lib/vendor/verify-html.sh" --profile viz &lt;out&gt;.html</code> must exit 0 (resolve <code>$_skill</code> with the guard block atop <code>references/checklist.md</code>), then the human-judgement items in <code>references/checklist.md</code>. Optional render check: <code>node "$_skill/lib/vendor/render-check.mjs" --profile viz &lt;out&gt;.html</code> — its <code>[FAIL]</code>s (exit 1) are fixed and re-run like verify-html's; exit 3 means skipped (no Node/Playwright/Chromium, or no network), relay its <code>[MISSING]</code>/<code>[SKIP]</code> lines (<code>references/render-checks.md</code>); with a screenshot, optionally self-score per <code>references/vision-eval.md</code>.</p></div>
         </div>
       </div>
       <p class="text-secondary" style="font-size:0.9rem;">Chart.js patterns → <code>references/chartjs-patterns.md</code> · Debugging → <code>references/debugging.md</code> · Bedrock-safe delivery → <code>references/bedrock-safe-write.md</code></p>
     </section>
 
+    <!-- RENDER CHECK -->
+    <section data-reveal>
+      <div class="sec-head"><span class="sec-num">08</span><h2>Optional Render Check</h2></div>
+      <p class="sec-sub"><code>verify-html.sh</code> reads the file as text; <code>render-check.mjs</code> loads it in headless Chromium for the rules that need computed style or script output. Run it only after <code>verify-html.sh</code> exits 0 — it never replaces that step. Details in <code>references/render-checks.md</code>.</p>
+      <div class="grid grid-2">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">Exit codes</h3>
+          <p class="text-secondary" style="font-size:0.92rem; margin-bottom:14px;"><code>node "$_skill/lib/vendor/render-check.mjs" --profile viz &lt;out&gt;.html</code> — pick an exit code:</p>
+          <div class="exit-tabs" role="tablist" aria-label="render-check exit codes">
+            <button class="exit-tab" role="tab" aria-selected="true" aria-label="Exit 0" onclick="showExit(0)">0</button>
+            <button class="exit-tab" role="tab" aria-selected="false" aria-label="Exit 1" onclick="showExit(1)">1</button>
+            <button class="exit-tab" role="tab" aria-selected="false" aria-label="Exit 2" onclick="showExit(2)">2</button>
+            <button class="exit-tab" role="tab" aria-selected="false" aria-label="Exit 3" onclick="showExit(3)">3</button>
+          </div>
+          <div class="exit-panel" id="exitPanel" role="tabpanel" aria-live="polite"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:10px;">What <code>--profile viz</code> checks</h3>
+          <ul class="check-list">
+            <li><code>zero-console-errors</code> — no console error or uncaught exception.</li>
+            <li><code>no-overflow-375</code> / <code>-768</code> / <code>-1440</code> — <code>scrollWidth</code> within the viewport.</li>
+            <li><code>theme-toggle-works</code> — the toggle changes the <code>html</code> class.</li>
+            <li><code>theme-colors-distinct</code> — background differs from text, and between themes.</li>
+            <li><code>chart-container-dimensions</code> — every Chart.js canvas parent is ≥ 300px tall.</li>
+            <li><code>chart-tooltips-enabled</code> — no chart disables tooltips.</li>
+            <li><code>section-spacing</code> — stacked outermost sections ≥ 48px apart.</li>
+            <li><code>card-padding</code> — every <code>.card</code> has ≥ 24px padding (≥ 20px in a timeline).</li>
+          </ul>
+        </div>
+      </div>
+      <p class="text-secondary" style="font-size:0.9rem; margin-top:14px;">A skipped render check never blocks delivery. Setup (<code>npm install -g playwright</code>, <code>npx playwright install chromium</code>) is a human decision — the checker never installs anything.</p>
+    </section>
+
     <!-- RELATED SKILLS -->
     <section data-reveal>
-      <div class="sec-head"><span class="sec-num">08</span><h2>Related Skills</h2></div>
+      <div class="sec-head"><span class="sec-num">09</span><h2>Related Skills</h2></div>
       <p class="sec-sub">The boundary is the deliverable, never the topic. This skill owns everything visual that is not one of the two below.</p>
       <div class="grid grid-2">
         <div class="card">
@@ -471,6 +519,23 @@
     }
     function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
     applyTheme(currentTheme);
+
+    // === Render-check exit codes ===
+    var exitInfo = [
+      { t: 'Every check passed', d: 'Continue.' },
+      { t: 'At least one [FAIL]', d: 'Fix the HTML, rewrite the file, run it again — like a verify-html failure.' },
+      { t: 'Usage or file error', d: 'Includes a local file that did not reach load within 30s (cannot load). Fix the command line or the file.' },
+      { t: 'Skipped — nothing was checked', d: 'Node, global playwright or its Chromium is missing, Chromium failed to launch ([MISSING]), or an external http(s) resource could not be fetched ([SKIP] network). Tell the user, relay the [MISSING] / [SKIP] lines exactly as printed, and continue with delivery. node: command not found (exit 127) means the same.' }
+    ];
+    function showExit(n) {
+      var panel = document.getElementById('exitPanel');
+      panel.textContent = '';
+      var h = document.createElement('h4'); h.textContent = 'Exit ' + n + ' — ' + exitInfo[n].t;
+      var p = document.createElement('p'); p.className = 'do'; p.textContent = exitInfo[n].d;
+      panel.appendChild(h); panel.appendChild(p);
+      document.querySelectorAll('.exit-tab').forEach(function(b, i) { b.setAttribute('aria-selected', i === n ? 'true' : 'false'); });
+    }
+    showExit(0);
 
     // === Scroll Reveal ===
     document.querySelectorAll('[data-reveal]').forEach(function(el) { el.classList.add('reveal'); });
