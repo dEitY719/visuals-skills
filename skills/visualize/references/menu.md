@@ -1,7 +1,7 @@
 # Hamburger Menu Component
 
 Every visualization MUST include a hamburger menu in the top-right corner with these features:
-1. **Theme toggle** — dark/light mode (or multi-theme selector)
+1. **Theme toggle** — two-state dark/light, class-based (same as [skeleton.md](skeleton.md))
 2. **Download as image** — PNG export via html-to-image
 3. **Print as PDF** — browser print with optimized print styles
 
@@ -155,34 +155,19 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') document.getElementById('vizMenuDropdown').classList.remove('open');
 });
 
-// === Theme system ===
-const themes = [
-  { name: 'Dark', class: 'theme-dark' },
-  { name: 'Light', class: 'theme-light' },
-  { name: 'Auto', class: 'theme-auto' },
-];
-let currentTheme = 0;
-
-function cycleTheme() {
-  // Remove all theme classes
-  themes.forEach(t => document.documentElement.classList.remove(t.class));
-  // Advance to next
-  currentTheme = (currentTheme + 1) % themes.length;
-  document.documentElement.classList.add(themes[currentTheme].class);
-  document.getElementById('themeLabel').textContent = themes[currentTheme].name;
-  // Persist
-  localStorage.setItem('viz-theme', currentTheme);
+// === Theme (class-based, two states; same as skeleton.md) ===
+// The OS preference only picks the first-visit default; no theme-auto class.
+var savedTheme = localStorage.getItem('viz-theme');
+var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+function applyTheme(t) {
+  document.documentElement.className = 'theme-' + t;
+  document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
+  localStorage.setItem('viz-theme', t);
+  currentTheme = t;
+  if (typeof onThemeChange === 'function') onThemeChange();
 }
-
-// Restore saved theme on load
-(function() {
-  const saved = localStorage.getItem('viz-theme');
-  if (saved !== null) {
-    currentTheme = parseInt(saved);
-    document.documentElement.classList.add(themes[currentTheme].class);
-    document.getElementById('themeLabel').textContent = themes[currentTheme].name;
-  }
-})();
+function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
+applyTheme(currentTheme);
 
 // === Download as PNG ===
 async function downloadImage() {
@@ -225,10 +210,12 @@ function printPDF() {
 
 ## Theme CSS Pattern
 
-Define theme variables on `:root` for dark (default), and override on `.theme-light`:
+Class-based only, as in [skeleton.md](skeleton.md): define the variables on
+`html.theme-dark` and `html.theme-light`. Never add a
+`@media (prefers-color-scheme)` block; the toggle would stop working.
 
 ```css
-:root, .theme-dark {
+html.theme-dark {
   --bg: hsl(220, 20%, 8%);
   --surface: hsl(220, 15%, 14%);
   --text: hsl(220, 10%, 92%);
@@ -242,7 +229,7 @@ Define theme variables on `:root` for dark (default), and override on `.theme-li
   --menu-item-hover: rgba(255, 255, 255, 0.1);
 }
 
-.theme-light {
+html.theme-light {
   --bg: hsl(220, 15%, 97%);
   --surface: hsl(0, 0%, 100%);
   --text: hsl(220, 20%, 15%);
@@ -256,24 +243,6 @@ Define theme variables on `:root` for dark (default), and override on `.theme-li
   --menu-item-hover: rgba(0, 0, 0, 0.06);
 }
 
-.theme-auto {
-  /* Uses prefers-color-scheme */
-}
-
-@media (prefers-color-scheme: light) {
-  .theme-auto {
-    --bg: hsl(220, 15%, 97%);
-    --surface: hsl(0, 0%, 100%);
-    --text: hsl(220, 20%, 15%);
-    --text-secondary: hsl(220, 10%, 45%);
-    --accent: hsl(220, 80%, 50%);
-    --menu-bg: rgba(255, 255, 255, 0.85);
-    --menu-bg-hover: rgba(255, 255, 255, 0.95);
-    --menu-border: rgba(0, 0, 0, 0.1);
-    --menu-text: #333;
-    --menu-item-hover: rgba(0, 0, 0, 0.06);
-  }
-}
 ```
 
 ## Print Styles
