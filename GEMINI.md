@@ -56,7 +56,7 @@ instead — `agy` shares `~/.gemini` but not Gemini CLI's tool names.
   `uv run python render_excalidraw.py`, which needs `uv` and a Playwright
   Chromium. Without them, emit `[FAIL] visuals:excalidraw-diagram` at Step 5
   rather than delivering an unvalidated diagram.
-- **Render check prerequisites.** The optional render check (`lib/vendor/render-check.mjs`, after `verify-html.sh`) needs Node 18+, a global `playwright` and its Chromium. It never installs them. Exit 3 means it skipped every check: tell the user the render check was skipped, pass on its `[MISSING]` lines exactly, and continue. Delivery is never blocked by it.
+- **Render check prerequisites.** The optional render check (`lib/vendor/render-check.mjs`, after `verify-html.sh`) needs Node 18+, a global `playwright` and its Chromium. It never installs them. Exit 3 means it skipped every check (missing or unlaunchable Chromium, or an external resource that could not be fetched): tell the user the render check was skipped, pass on its `[MISSING]` / `[SKIP] network` lines exactly, and continue. Exit 1 is a `[FAIL]` to fix and re-run. Certificate checks stay on unless the user sets `RENDER_CHECK_IGNORE_HTTPS_ERRORS=1`. Delivery is never blocked by it.
 - **Auto-open.** `visualize` and `md-to-scrolldeck` end by opening the file
   (`xdg-open` on Linux/WSL, `open` on macOS). In a headless session that is a
   no-op; report the `file://` path instead.

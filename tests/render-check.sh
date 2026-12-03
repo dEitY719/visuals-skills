@@ -3,7 +3,8 @@
 # tests here. The CI runner has no global playwright, so the part that must
 # always pass is the "missing" path: exit 3, the install guidance, and no
 # install attempt. Where a global playwright with Chromium IS reachable, the
-# real checks also run on two self-contained fixtures (no network needed).
+# real checks also run on self-contained viz and deck fixtures (no network
+# needed), plus one that points at a refused port to exercise the network skip.
 # Discovered by the reusable skill-check workflow's tests/*.sh convention.
 set -eu
 root="$(cd "$(dirname "$0")/.." && pwd)"
@@ -51,6 +52,27 @@ HTML
 sed -e 's|<p>Two</p>|<div style="width:600px">Two</div>|' \
     -e 's|^var current|console.error("boom"); var current|' "$tmp/good.html" >"$tmp/bad.html"
 
+# A minimal deck that meets every --profile deck render check.
+cat >"$tmp/deck.html" <<'HTML'
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><style>
+html { scroll-snap-type: y mandatory; }
+body { margin: 0; }
+.slide { min-height: 100vh; scroll-snap-align: start; }
+@media (max-width: 767px) { html { scroll-snap-type: none; } }
+@media print { html { scroll-snap-type: none; } }
+</style></head><body>
+<section class="slide" id="s1"><h1>One</h1></section>
+<section class="slide" id="s2"><p>Two</p></section>
+</body></html>
+HTML
+# Broken: horizontal snap, and a short slide with no id (its label must not be "#undefined").
+sed -e 's|y mandatory|x mandatory|' \
+    -e 's|<section class="slide" id="s2">|<section class="slide" style="min-height:0;height:200px">|' \
+    "$tmp/deck.html" >"$tmp/deck-bad.html"
+# An external script on a refused port: the environment, not the page, failed.
+sed 's|</body>|<script src="https://127.0.0.1:9/x.js"></script></body>|' "$tmp/good.html" >"$tmp/offline.html"
+
 expect "no arguments exits 2" 2 usage node "$checker"
 expect "bad profile exits 2" 2 usage node "$checker" --profile bogus "$tmp/good.html"
 expect "missing file exits 2" 2 "cannot read file" node "$checker" --profile viz "$tmp/nope.html"
@@ -81,5 +103,15 @@ else
   # Two touching, unpadded sections: the fallback must not pass them vacuously.
   sed 's|section { padding: 48px 24px; }|section { padding: 0; }|' "$tmp/good.html" >"$tmp/flush.html"
   expect "touching sections caught" 1 "[FAIL] section-spacing" node "$checker" --profile viz "$tmp/flush.html"
+  expect "clean deck passes" 0 "[OK] render-check deck" node "$checker" --profile deck "$tmp/deck.html"
+  rc=0
+  node "$checker" --profile deck "$tmp/deck-bad.html" >"$tmp/out" 2>&1 || rc=$?
+  if [ "$rc" -eq 1 ]; then ok "broken deck exits 1"; else bad "broken deck: exit $rc, expected 1"; fi
+  for want in "[FAIL] scroll-snap-desktop" "[FAIL] slides-full-height" "slide 2 (section.slide)"; do
+    if grep -qF -- "$want" "$tmp/out"; then ok "deck caught: $want"; else bad "broken deck output lacks '$want'"; fi
+  done
+  if grep -qF '#undefined' "$tmp/out"; then bad "short slide labelled #undefined"; else ok "short slide has a real label"; fi
+  expect "unreachable external resource skips" 3 "[SKIP] network: 1 external request(s) failed, first: https://127.0.0.1:9/x.js" \
+    node "$checker" --profile viz "$tmp/offline.html"
 fi
 [ "$fails" -eq 0 ]

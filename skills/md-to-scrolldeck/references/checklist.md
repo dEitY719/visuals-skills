@@ -31,14 +31,16 @@ their tokens in the text:
 | `zero-console-errors` | No console error or uncaught exception on load or during the checks (reported last) |
 | `no-overflow-375` / `-768` / `-1440` | No horizontal overflow at each width |
 | `slides-full-height` | Every `.slide` is at least one viewport tall at 1440x900 |
-| `scroll-snap-desktop` | Computed `html` `scroll-snap-type` is `y mandatory` and every slide aligns to `start` |
+| `scroll-snap-desktop` | Computed `html` `scroll-snap-type` is `y mandatory` (or `block mandatory`; `x`/`both` fail) and every slide aligns to `start` |
 | `scroll-snap-off-mobile` | At 375px the computed `scroll-snap-type` is `none` |
 | `print-hides-chrome` | Under print media, `.progress`, `.deck-header`, `.deck-nav` and `.next-cue` are `display: none` and snap is off |
 
-Fix every `[FAIL]`. Exit 3 means Node, a global `playwright` or its
-Chromium is missing, and nothing was checked. Tell the user the render check
-was skipped and pass on its `[MISSING]` lines exactly as printed. Never
-install anything yourself. Continue with delivery, and check those items by
+Fix every `[FAIL]` (exit 1) and run it again. Exit 3 means nothing was
+checked: Node, a global `playwright` or its Chromium is missing or will not
+launch, or the deck's CDN font could not be fetched here (`[SKIP] network`;
+see visualize's `references/render-checks.md` for the opt-in TLS mode).
+Tell the user the render check was skipped and pass on its `[MISSING]` /
+`[SKIP]` lines exactly as printed. Never install anything yourself. Continue with delivery, and check those items by
 hand. Keyboard stepping is covered by the repo's `tests/scroll-deck-nav.sh`,
 not here.
 
