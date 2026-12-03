@@ -204,14 +204,14 @@ HTML
   # 15. #53: the checkers must not pipe a producer into grep -q. grep -q exits
   #     at its first match; under pipefail the producer, still writing, takes
   #     SIGPIPE and the if reads a match as a miss. Each match sits at the
-  #     front of ~1 MB of padding, far past one pipe buffer, so a piped
-  #     checker loses that race on nearly every run instead of now and then.
+  #     front of ~180 KB of padding, well past one 64 KB pipe buffer, so a
+  #     piped checker loses that race on every run instead of now and then.
   { printf '%s\n' '<html class="theme-dark"><body><main id="main-content">x</main>' \
       '<style>.theme-light{color:#000}' '.card:hover { transform: translateY(-2px); }' \
       '@media print { .viz-menu { display: none; }'
-    awk 'BEGIN { for (i = 0; i < 40000; i++) print ".pad { color: #000; }" }'
+    awk 'BEGIN { for (i = 0; i < 8000; i++) print ".pad { color: #000; }" }'
     printf '%s\n' '}</style>'
-    awk 'BEGIN { for (i = 0; i < 40000; i++) print "<p>padding</p>" }'
+    awk 'BEGIN { for (i = 0; i < 8000; i++) print "<p>padding</p>" }'
     printf '%s\n' '</body></html>'
   } >"$tmp/large.html"
   # One checker run, three assertions: the file is large, so do not pay for it thrice.
@@ -265,7 +265,9 @@ count_hits() {
 }
 # One tag per line: a formatted file wraps a tag's attributes across several
 # lines, so ids and hrefs must be read from the tag, not from a line.
-flatten_tags() { tr '\n' ' ' <"$FILE" | sed 's/</\n</g'; }
+# A backslash-newline, not \n: BSD/macOS sed writes \n in a replacement as "n".
+flatten_tags() { tr '\n' ' ' <"$FILE" | sed 's/</\
+</g'; }
 # One CSS rule per line: `selectors {  declarations`. A rule is routinely
 # written across several lines, and a per-line grep then reads the selector
 # and the declarations as unrelated text - that is how #18's reproducer let
