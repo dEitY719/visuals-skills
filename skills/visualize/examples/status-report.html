@@ -522,8 +522,9 @@
     // Restore saved theme on load
     (function() {
       const saved = localStorage.getItem('viz-theme');
-      if (saved !== null) {
-        currentTheme = parseInt(saved);
+      // Only a valid index is restored: other pages store 'light'/'dark' under this key.
+      if (saved !== null && /^\d+$/.test(saved) && themes[+saved]) {
+        currentTheme = +saved;
         document.documentElement.classList.add(themes[currentTheme].class);
         document.getElementById('themeLabel').textContent = themes[currentTheme].name;
       }
