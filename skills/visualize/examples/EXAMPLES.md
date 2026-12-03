@@ -44,7 +44,7 @@
 
 ## Common Features (all 5 files)
 ✅ Hamburger menu with theme toggle, PNG download, print/PDF
-✅ Dark/light theme via CSS custom properties + `data-theme`
+✅ Dark/light theme via CSS custom properties + class-based `html.theme-dark` / `html.theme-light`
 ✅ HSL color system, system fonts, responsive design
 ✅ html-to-image CDN for PNG export
 ✅ Single self-contained HTML files (no external deps except CDN)

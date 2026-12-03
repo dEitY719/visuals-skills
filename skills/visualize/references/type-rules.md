@@ -198,6 +198,11 @@ body {
 - **Progress bar** — thin gradient bar at top showing position
 - **Slide counter** — "3 / 12" in bottom nav
 - **Smooth transitions** — `transform: translateX()` with 500ms cubic-bezier
+- **Mobile navigation prominence** — nav controls stay clearly visible on mobile: min 44px touch targets, colors that contrast with every slide background, and `backdrop-filter: blur()` behind floating nav. Pattern: `.slide-nav` in [libraries.md](libraries.md).
+
+### Slide Section Spacing
+
+Major sections inside a slide are **>= 48px apart**: title to content, content to chart, chart to navigation. The same 48px floor as page sections ([sizing-rules.md](sizing-rules.md)), applied within each slide.
 
 ### Responsive Breakpoints
 

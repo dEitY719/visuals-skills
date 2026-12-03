@@ -190,6 +190,9 @@ html.theme-light {
 }
 ```
 
+- **Class-based theming ONLY** — `<html class="theme-dark">` or `<html class="theme-light">`, toggled by `cycleTheme()`.
+- **Never use `data-theme` attributes** (nor `[data-theme="dark"]` selectors) — `verify-html.sh` and the render check read the `html` class, so a `data-theme` toggle is a broken toggle to them.
+
 **JS theme init** detects OS preference on first visit, then uses localStorage override:
 ```javascript
 var saved = localStorage.getItem('viz-theme');
@@ -385,7 +388,7 @@ Always add `<title>` elements inside SVG shapes for native browser tooltips:
 - **Shadows (light mode):** Subtle layers — `box-shadow: 0 0 0 1px rgba(0,0,0,0.03), 0 2px 4px rgba(0,0,0,0.05)`
 - **Card hover:** Shadow deepens slightly. NO translateY, NO scale transforms. Just: `box-shadow: 0 0 0 1px rgba(0,0,0,0.03), 0 8px 16px rgba(0,0,0,0.08)`
 - **Clean card borders:** `border: 1px solid var(--border)` — no gradient borders, no colored left/top borders
-- **Glass morphism:** Use sparingly, only for floating UI elements (menus, tooltips), not cards
+- **Glass morphism:** Use sparingly — floating UI elements (menus, tooltips), plus at most the hero section or primary cards. Drive the tint from one token, `--glass-opacity: 0.08` (declare it in both theme blocks), with `backdrop-filter: blur(8px)` and an elevated shadow: `background: color-mix(in srgb, var(--surface), transparent calc(100% - var(--glass-opacity) * 100%))`. Never glass every card.
 - **Restrained accents:** Use accent color for ONE thing per section (a button, a link, an icon) — not everywhere
 - **Transitions:** `transition: box-shadow 0.2s ease` — only animate what changes
 
