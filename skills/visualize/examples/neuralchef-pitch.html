@@ -432,7 +432,7 @@
 
     // === Theme ===
     var savedTheme = localStorage.getItem('viz-theme');
-    var currentTheme = savedTheme || 'light';
+    var currentTheme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : 'light';
     function applyTheme(t) {
       document.documentElement.className = 'theme-' + t;
       document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
