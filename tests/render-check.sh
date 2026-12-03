@@ -58,10 +58,12 @@ expect "missing file exits 2" 2 "cannot read file" node "$checker" --profile viz
 # An empty global prefix: nothing to find, so exit 3 with the guidance, and
 # the prefix must still be empty afterwards (no install was attempted).
 mkdir "$tmp/prefix"
-expect "no global playwright exits 3" 3 "[MISSING] global playwright" \
-  env npm_config_prefix="$tmp/prefix" node "$checker" --profile viz "$tmp/good.html"
-expect "guidance names the install commands" 3 "npx playwright install chromium" \
-  env npm_config_prefix="$tmp/prefix" node "$checker" --profile viz "$tmp/good.html"
+rc=0
+env npm_config_prefix="$tmp/prefix" node "$checker" --profile viz "$tmp/good.html" >"$tmp/miss" 2>&1 || rc=$?
+if [ "$rc" -eq 3 ]; then ok "no global playwright exits 3"; else bad "no global playwright: exit $rc, expected 3"; fi
+for want in "[MISSING] global playwright" "npx playwright install chromium"; do
+  if grep -qF -- "$want" "$tmp/miss"; then ok "guidance has '$want'"; else bad "guidance lacks '$want'"; fi
+done
 if [ -z "$(ls -A "$tmp/prefix")" ]; then ok "nothing installed into the prefix"; else bad "the checker wrote into the global prefix"; fi
 
 rc=0
@@ -70,8 +72,12 @@ if [ "$rc" -eq 3 ]; then
   printf '[SKIP] render-check: real checks - no global playwright/Chromium here\n'
 else
   if [ "$rc" -eq 0 ]; then ok "clean fixture passes"; else bad "clean fixture: exit $rc"; cat "$tmp/out" >&2; fi
-  expect "overflow at 375px caught" 1 "[FAIL] no-overflow-375" node "$checker" --profile viz "$tmp/bad.html"
-  expect "console error caught" 1 "[FAIL] zero-console-errors" node "$checker" --profile viz "$tmp/bad.html"
+  rc=0
+  node "$checker" --profile viz "$tmp/bad.html" >"$tmp/out" 2>&1 || rc=$?
+  if [ "$rc" -eq 1 ]; then ok "broken fixture exits 1"; else bad "broken fixture: exit $rc, expected 1"; fi
+  for want in "[FAIL] no-overflow-375" "[FAIL] zero-console-errors"; do
+    if grep -qF -- "$want" "$tmp/out"; then ok "caught: $want"; else bad "broken fixture output lacks '$want'"; fi
+  done
   # Two touching, unpadded sections: the fallback must not pass them vacuously.
   sed 's|section { padding: 48px 24px; }|section { padding: 0; }|' "$tmp/good.html" >"$tmp/flush.html"
   expect "touching sections caught" 1 "[FAIL] section-spacing" node "$checker" --profile viz "$tmp/flush.html"

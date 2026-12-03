@@ -16,13 +16,9 @@ rendered geometry (375px overflow, minimum sizes), behaviour (hover, meaningful
 interaction, console errors), delivery, and content judgement — is why the rest
 of this list stays. Run through every item before delivering the HTML file.
 
-**Optional render check.** When `verify-html.sh` exits 0, run
-`node "$_skill/lib/vendor/render-check.mjs" --profile viz <output>.html` in the
-same guard block. It checks the items marked *(render)* below in headless
-Chromium. Fix every `[FAIL]`. Exit 3 means Node, a global `playwright` or
-its Chromium is missing and nothing was checked. Tell the user the render
-check was skipped, pass on its `[MISSING]` lines exactly, and continue. Read
-those items by hand instead. Details: [render-checks.md](render-checks.md).
+**Optional render check.** When `verify-html.sh` exits 0, run the render check
+in [render-checks.md](render-checks.md) (command, exit codes, skip handling).
+It checks the items marked *(render)* below; if it was skipped, read those by hand.
 
 ## Theme & CSS
 

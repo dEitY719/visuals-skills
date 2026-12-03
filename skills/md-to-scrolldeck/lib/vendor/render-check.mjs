@@ -125,6 +125,7 @@ var format = detected[0];
 var posterWidth = Math.round(detected[1]);
 console.log('format: ' + format);
 
+// Ends at 1440x900: the last pass, or the untouched viewport when a wide poster skips them all.
 for (var width of [375, 768, 1440]) {
   // A fixed-dimension poster is exempt below its own width (SKILL.md principle 5).
   if (format === 'poster' && width < posterWidth) {
@@ -154,32 +155,31 @@ for (var width of [375, 768, 1440]) {
     }, width);
   });
 }
-await page.setViewportSize({ width: 1440, height: 900 });
-await page.waitForTimeout(200);
 
 if (profile === 'viz') {
   // Transitions would let the next getComputedStyle read the old theme.
   await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });
-  var hasToggle = await page.evaluate(function () {
-    return typeof window.cycleTheme === 'function' || !!document.querySelector('[onclick*="cycleTheme"], .theme-toggle');
-  });
+  var TOGGLE = '[onclick*="cycleTheme"], .theme-toggle';
+  var hasToggle = await page.evaluate(function (sel) {
+    return typeof window.cycleTheme === 'function' || !!document.querySelector(sel);
+  }, TOGGLE);
   if (!hasToggle) {
     // verify-html.sh already fails a viz page with no cycleTheme(); do not count it twice.
     report('theme-toggle-works', null, 'no cycleTheme() or theme button');
     report('theme-colors-distinct', null, 'no theme toggle');
   } else {
     await check('theme-toggle-works', function () {
-      return page.evaluate(function () {
+      return page.evaluate(function (sel) {
         var html = document.documentElement;
         var before = html.className;
         var toggle = typeof window.cycleTheme === 'function' ? window.cycleTheme : function () {
-          document.querySelector('[onclick*="cycleTheme"], .theme-toggle').click();
+          document.querySelector(sel).click();
         };
         toggle();
         var after = html.className;
         toggle();
         return [before !== after, 'html class unchanged after cycleTheme(): "' + before + '"'];
-      });
+      }, TOGGLE);
     });
     await check('theme-colors-distinct', function () {
       return page.evaluate(function () {
