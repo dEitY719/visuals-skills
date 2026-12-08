@@ -165,7 +165,7 @@ tracked as
 
 These skills were extracted from
 [`dEitY719/dotfiles`](https://github.com/dEitY719/dotfiles)
-(`the former dotfiles skill directories`) as a
+(`claude/skills/devx-*`) as a
 content snapshot — no history rewriting. The source commit SHA is recorded in
 this repo's conversion commit message. The `devx-` prefix is dropped here
 because the plugin namespace (`visuals:`) now supplies it. The dotfiles copies

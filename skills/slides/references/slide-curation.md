@@ -113,7 +113,7 @@ them, or say in the outline why they are two.
 
 ## Step D — slide archetypes
 
-Pick one per beat. Use fixed-canvas treatments rather than scroll chrome.
+Pick one per beat. Use fixed-canvas treatments rather than scroll chrome. Copy the source-strip and matrix patterns from `deck-skeleton.md` and adapt their contents.
 
 | Archetype | Use for | Treatment |
 |---|---|---|
@@ -153,8 +153,7 @@ after the closing punctuation:
 
 Only that shape qualifies: one link, or several separated by `·`, after a
 sentence that ends in `.` `?` `!` (or a closing `**`). Take them out of the body and put them
-in a `<footer class="slide__sources">` as the last child of that slide's
-`.slide__inner` — same link text, same absolute URLs, joined by ` · `, each
+in a `<footer class="slide__sources">` as the last child of that slide — same link text, same absolute URLs, joined by ` · `, each
 with `target="_blank" rel="noopener noreferrer"`. Style the strip to fit the canvas. The verifier fails a
 relative or `#` href in the strip.
 

@@ -24,6 +24,8 @@ window.addEventListener('load', function () {
   test('right', visible(1));
   s[1].click(); test('content click', visible(1));
   document.querySelector('[data-deck-next]').click(); test('next', visible(2));
+  var button = document.querySelector('[data-deck-next]'); button.focus(); button.dispatchEvent(new KeyboardEvent('keydown', {key:'ArrowRight', bubbles:true})); test('focused button right', visible(3));
+  var toc = document.querySelector('[data-deck-toc]'); toc.focus(); toc.dispatchEvent(new KeyboardEvent('keydown', {key:'PageUp', bubbles:true})); test('focused select page up', visible(2));
   document.querySelector('[data-deck-prev]').click(); test('prev', visible(1));
   document.body.dataset.testResult = errors.length ? errors.join(',') : 'PASS';
 });
