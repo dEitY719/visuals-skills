@@ -21,9 +21,8 @@ usage() {
 # failed every skeleton-derived file, because the required JS first-visit
 # detection spells it window.matchMedia('(prefers-color-scheme: light)').
 selftest() {
-  local self root tmp out fails=0
+  local self tmp out fails=0
   self="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
-  root="$(cd "$(dirname "$self")/.." && pwd)"
   tmp="$(mktemp -d)"
   # shellcheck disable=SC2064  # expand tmp now, not at trap time
   trap "rm -rf '$tmp'" EXIT
@@ -405,7 +404,7 @@ check_viz() {
 }
 
 check_deck() {
-  local n slides dots cues flat miss tok want got i unresolved cue_ids slide_ids srcs hits
+  local n slides flat miss want got slide_ids srcs hits
 
   flat=$(flatten_tags)
   slides=$(grep -iE "^<section[[:space:]][^>]*class=[\"']([^\"']*[[:space:]])?slide([[:space:]\"'])" <<<"$flat" || true)
