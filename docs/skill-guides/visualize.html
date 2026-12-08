@@ -1,33 +1,33 @@
 <!DOCTYPE html>
-<html lang="en" class="theme-light">
+<html lang="en" class="theme-dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Visualize — Skill Reference</title>
+  <title>정보를 시각적으로</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <!-- ADD LANGUAGE FONTS IF NEEDED: e.g. Noto Sans KR for Korean, Noto Sans JP for Japanese -->
+  <!-- <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"> -->
+  <!-- ADD CDN LIBRARIES HERE (Chart.js, Mermaid, etc.) -->
   <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    :root { interpolate-size: allow-keywords; }
+    :root { interpolate-size: allow-keywords; } /* Enable smooth height:auto transitions (Chrome 129+) */
 
-    /* ===== THEMES (class-based ONLY) ===== */
+    /* ===== THEMES (class-based ONLY — no @media prefers-color-scheme) ===== */
     html.theme-dark {
       --bg: #0A0A0A; --surface: #141414; --surface-hover: #1C1C1C;
-      --border: rgba(255,255,255,0.07);
+      --border: rgba(255,255,255,0.04);
       --text: #EDEDED; --text-secondary: #888;
       --accent: #3b82f6; --accent-secondary: #8b5cf6;
       --positive: #10b981; --negative: #f43f5e; --warning: #f59e0b;
-      --code-bg: #1a1a1a;
     }
     html.theme-light {
       --bg: #FAFAF9; --surface: #FFFFFF; --surface-hover: #F5F5F4;
-      --border: rgba(0,0,0,0.08);
+      --border: rgba(0,0,0,0.06);
       --text: #0f172a; --text-secondary: #64748b;
       --accent: #2563eb; --accent-secondary: #7c3aed;
       --positive: #059669; --negative: #e11d48; --warning: #d97706;
-      --code-bg: #f1f5f9;
     }
 
     body {
@@ -38,127 +38,57 @@
       transition: background 0.3s, color 0.3s;
       scrollbar-gutter: stable;
     }
-    h1,h2,h3,h4,h5,h6 { color: var(--text); letter-spacing: -0.03em; line-height: 1.1; text-wrap: balance; }
-    h1 { font-weight: 800; font-size: clamp(2.6rem, 6vw, 4rem); }
-    h2 { font-weight: 700; font-size: clamp(1.8rem, 4vw, 2.4rem); }
-    h3 { font-weight: 600; font-size: 1.5rem; }
+    h1,h2,h3,h4,h5,h6 {
+      color: var(--text);
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      text-wrap: balance;
+    }
+    h1 { font-weight: 700; }
+    h2 { font-weight: 600; }
     body, p, li, td, th, span, label { font-weight: 400; }
     p,li,td,th,span,label { color: var(--text); }
     .text-secondary { color: var(--text-secondary); }
-    code, .mono { font-family: 'JetBrains Mono', ui-monospace, monospace; }
-    a { color: var(--accent); }
-
-    main#main-content { max-width: 1140px; margin: 0 auto; padding: 0 24px 100px; }
-    section { padding: 56px 0 8px; }
-
-    /* ===== HERO ===== */
-    .hero { padding: 88px 0 40px; text-align: center; }
-    .badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 6px 14px; border-radius: 999px; font-size: 0.8rem;
-      font-weight: 600; color: var(--text-secondary); margin-bottom: 24px;
-      letter-spacing: 0.02em;
-    }
-    .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--positive); }
-    .hero h1 { background: linear-gradient(120deg, var(--accent), var(--accent-secondary)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
-    .hero .lede { font-size: clamp(1.1rem, 2.5vw, 1.4rem); color: var(--text-secondary); max-width: 680px; margin: 22px auto 0; font-weight: 400; }
-    .meta-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 30px; }
-    .pill { font-size: 0.8rem; font-weight: 500; color: var(--text-secondary); background: var(--surface); border: 1px solid var(--border); padding: 6px 13px; border-radius: 8px; }
-    .pill strong { color: var(--text); font-weight: 600; }
-
-    /* ===== SECTION HEADERS ===== */
-    .sec-head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
-    .sec-num { font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; font-weight: 600; color: var(--accent); border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 4px 10px; }
-    .sec-sub { color: var(--text-secondary); font-size: 1.05rem; margin-top: 6px; margin-bottom: 28px; max-width: 720px; }
 
     /* ===== CARD ===== */
     .card {
       background: var(--surface); border: 1px solid var(--border);
-      border-radius: 14px; padding: 24px;
+      border-radius: 8px; padding: 24px;
       transition: box-shadow 0.2s ease;
     }
-    .card:hover { box-shadow: 0 0 0 1px var(--border), 0 12px 28px rgba(0,0,0,0.10); }
-
-    .grid { display: grid; gap: 18px; }
-    .grid-2 { grid-template-columns: repeat(2, 1fr); }
-    .grid-3 { grid-template-columns: repeat(3, 1fr); }
-    @media (max-width: 860px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
-
-    /* ===== CRITICAL REQ CARDS ===== */
-    .req-card { position: relative; padding-left: 24px; overflow: hidden; }
-    .req-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--negative); }
-    .req-card .rnum { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--negative); font-size: 0.85rem; }
-    .req-card h4 { font-size: 1.12rem; font-weight: 700; margin: 6px 0 8px; }
-    .req-card p { font-size: 0.93rem; color: var(--text-secondary); line-height: 1.55; }
-    .req-card code { font-size: 0.82rem; background: var(--code-bg); padding: 1px 6px; border-radius: 5px; color: var(--text); white-space: nowrap; }
-
-    .warn-banner {
-      display: flex; gap: 16px; align-items: flex-start;
-      background: color-mix(in srgb, var(--negative) 9%, var(--surface));
-      border: 1px solid color-mix(in srgb, var(--negative) 35%, var(--border));
-      border-radius: 14px; padding: 20px 24px; margin-bottom: 30px;
+    .card:hover {
+      box-shadow: 0 0 0 1px var(--border), 0 8px 16px rgba(0,0,0,0.08);
     }
-    .warn-banner .ico { font-size: 1.6rem; line-height: 1; }
-    .warn-banner strong { color: var(--negative); }
-    .warn-banner code, .step code { overflow-wrap: anywhere; }
 
-    /* ===== PRINCIPLES ===== */
-    .principle h4 { display: flex; align-items: center; gap: 10px; font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; }
-    .principle .pico { width: 34px; height: 34px; flex-shrink: 0; border-radius: 9px; display: grid; place-items: center; background: color-mix(in srgb, var(--accent) 14%, transparent); }
-    .principle p { font-size: 0.9rem; color: var(--text-secondary); }
-    svg.i { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
-    /* ===== PROCESS TIMELINE ===== */
-    .steps { display: grid; gap: 0; }
-    .step { display: grid; grid-template-columns: 56px 1fr; gap: 18px; padding-bottom: 26px; position: relative; }
-    .step:not(:last-child)::before { content: ''; position: absolute; left: 27px; top: 48px; bottom: 0; width: 2px; background: var(--border); }
-    .step .sdot { width: 48px; height: 48px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); color: var(--accent); display: grid; place-items: center; font-weight: 700; font-family: 'JetBrains Mono', monospace; z-index: 1; }
-    .step h4 { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
-    .step p { color: var(--text-secondary); font-size: 0.93rem; }
-    .step > div { min-width: 0; }
-
-    /* ===== TYPES CHIPS ===== */
-    .chips { display: flex; flex-wrap: wrap; gap: 10px; }
-    .chip { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px; font-size: 0.88rem; font-weight: 500; transition: all 0.18s; }
-    .chip:hover { border-color: var(--accent); color: var(--accent); }
-
-    /* ===== RENDER CHECK EXIT CODES ===== */
-    .exit-panel + .exit-panel { margin-top: 12px; }
-    .exit-panel h4 { font-size: 1.08rem; font-weight: 700; margin-bottom: 6px; }
-    .exit-panel p { color: var(--text-secondary); font-size: 0.93rem; }
-    .exit-panel .do { margin-top: 10px; color: var(--text); }
-    .exit-panel code, .check-list code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: 0.82rem; overflow-wrap: anywhere; }
-    .check-list { list-style: none; display: grid; gap: 10px; }
-    .check-list li { font-size: 0.92rem; color: var(--text-secondary); }
-    .check-list li code { color: var(--text); }
-
-    /* ===== OUTPUT RULES LIST ===== */
-    .rule-list { list-style: none; display: grid; gap: 14px; }
-    .rule-list li { display: flex; gap: 14px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
-    .rule-list .k { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--accent-secondary); flex-shrink: 0; font-size: 0.9rem; }
-    .rule-list .v { font-size: 0.93rem; }
-    .rule-list code { background: var(--code-bg); padding: 1px 6px; border-radius: 5px; font-size: 0.82rem; }
-
-    /* ===== DESIGN SYSTEM SWATCHES ===== */
-    .vars { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
-    .swatch { display: flex; align-items: center; gap: 8px; font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px 6px 6px; }
-    .swatch i { width: 22px; height: 22px; border-radius: 6px; display: block; border: 1px solid var(--border); }
-
-    .callout { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 20px 24px; }
-    .callout p { color: var(--text-secondary); font-size: 0.95rem; }
-
-    footer { text-align: center; padding: 60px 0 0; color: var(--text-secondary); font-size: 0.85rem; }
-    footer code { background: var(--code-bg); padding: 2px 7px; border-radius: 5px; }
-
-    /* ===== ANIMATIONS ===== */
-    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    /* ===== ANIMATIONS (CSS-first — always reliable) ===== */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(40px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
     .animate { animation: fadeInUp 0.6s ease-out both; }
-    .animate.delay-1 { animation-delay: 0.08s; }
-    .animate.delay-2 { animation-delay: 0.16s; }
-    .animate.delay-3 { animation-delay: 0.24s; }
+    .animate.delay-1 { animation-delay: 0.1s; }
+    .animate.delay-2 { animation-delay: 0.2s; }
+    .animate.delay-3 { animation-delay: 0.3s; }
+    .animate.delay-4 { animation-delay: 0.4s; }
+    .animate.delay-5 { animation-delay: 0.5s; }
+    .animate.delay-6 { animation-delay: 0.6s; }
+
+    /* Scroll-triggered: JS adds .reveal, then .visible on scroll */
     .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
     .reveal.visible { opacity: 1; transform: translateY(0); }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
       .reveal { opacity: 1; transform: none; }
@@ -169,357 +99,174 @@
       body { background: white !important; color: black !important; }
       .viz-menu, .skip-to-content { display: none !important; }
       .reveal { opacity: 1 !important; transform: none !important; }
-      .card, .rule-list li { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
+      .card { break-inside: avoid; border: 1px solid #ddd; box-shadow: none; }
       * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
     }
     @page { margin: 1in; @bottom-center { content: "Page " counter(page); font-size: 9pt; color: #666; } }
 
     /* ===== MENU ===== */
     .viz-menu { position: fixed; top: 16px; right: 16px; z-index: 9999; }
-    .viz-menu-toggle { width: 44px; height: 44px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); color: var(--text); cursor: pointer; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(12px); transition: all 0.2s; }
+    .viz-menu-toggle {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); cursor: pointer; display: flex;
+      align-items: center; justify-content: center;
+      backdrop-filter: blur(12px); transition: all 0.2s;
+    }
     .viz-menu-toggle:hover { background: var(--surface-hover); }
-    .viz-menu-dropdown { position: absolute; top: 52px; right: 0; min-width: 200px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 8px; opacity: 0; visibility: hidden; transform: translateY(-8px); transition: all 0.2s; backdrop-filter: blur(16px); box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+    .viz-menu-dropdown {
+      position: absolute; top: 52px; right: 0; min-width: 200px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px;
+      opacity: 0; visibility: hidden; transform: translateY(-8px);
+      transition: all 0.2s; backdrop-filter: blur(16px);
+    }
     .viz-menu-dropdown.open { opacity: 1; visibility: visible; transform: translateY(0); }
-    .viz-menu-dropdown button { width: 100%; padding: 10px 14px; border: none; border-radius: 8px; background: transparent; color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer; text-align: left; display: flex; align-items: center; gap: 10px; transition: background 0.15s; }
+    .viz-menu-dropdown button {
+      width: 100%; padding: 10px 14px; border: none; border-radius: 8px;
+      background: transparent; color: var(--text); font-size: 14px;
+      font-family: inherit; cursor: pointer; text-align: left;
+      display: flex; align-items: center; gap: 10px; transition: background 0.15s;
+    }
     .viz-menu-dropdown button:hover { background: var(--surface-hover); }
 
-    .skip-to-content { position: absolute; top: -40px; left: 6px; background: var(--accent); color: white; padding: 8px 12px; text-decoration: none; border-radius: 4px; opacity: 0; pointer-events: none; transition: all 0.2s; z-index: 10000; }
+    /* ===== SKIP TO CONTENT (accessibility) ===== */
+    .skip-to-content {
+      position: absolute; top: -40px; left: 6px; background: var(--accent);
+      color: white; padding: 8px 12px; text-decoration: none;
+      border-radius: 4px; opacity: 0; pointer-events: none;
+      transition: all 0.2s; z-index: 10000;
+    }
     .skip-to-content:focus { top: 6px; opacity: 1; pointer-events: auto; }
+
+    /* ===== DETAILS ACCORDION (Chrome 120+ exclusive, 131+ animated) ===== */
+    details { overflow: hidden; }
+    details summary { cursor: pointer; list-style: none; }
+    details summary::-webkit-details-marker { display: none; }
+    ::details-content {
+      transition: block-size 0.3s ease, opacity 0.3s ease;
+      block-size: 0; opacity: 0; overflow: hidden;
+    }
+    details[open]::details-content { block-size: auto; opacity: 1; }
+
+    /* ===== POPOVER (Chrome 114+, zero-JS tooltips/panels) ===== */
+    [popover] {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 16px; max-width: 320px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2); color: var(--text);
+    }
+    [popover]::backdrop { background: rgba(0,0,0,0.3); }
+
+    /* ===== ADD YOUR STYLES BELOW ===== */
   </style>
+<style> .guide { max-width: 1100px; margin: 0 auto; padding: 100px 28px; } .guide h1 { font-size: clamp(3rem, 7vw, 5rem); margin: 16px 0 24px; } .guide h2 { font-size: 2rem; margin: 52px 0 20px; } .guide p { margin: 0 0 16px; } .guide .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 18px; } .guide .card h3 { font-size: 1.3rem; margin-bottom: 10px; } .guide footer { margin-top: 70px; color: var(--text-secondary); } </style>
 </head>
 <body>
+
   <!-- MENU -->
   <div class="viz-menu">
-    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="Open utility menu">
+    <button class="viz-menu-toggle" onclick="toggleMenu()" aria-label="Menu">
       <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <line x1="3" y1="5" x2="17" y2="5"/><line x1="3" y1="10" x2="17" y2="10"/><line x1="3" y1="15" x2="17" y2="15"/>
       </svg>
     </button>
     <div class="viz-menu-dropdown" id="vizMenuDropdown">
-      <button onclick="cycleTheme()" aria-label="Toggle theme"><span id="themeIcon">☀️</span><span id="themeLabel">Light</span></button>
-      <button onclick="downloadImage()" aria-label="Download PNG"><span>📥</span><span>Download PNG</span></button>
-      <button onclick="window.print()" aria-label="Print or save PDF"><span>🖨️</span><span>Print / PDF</span></button>
+      <button onclick="cycleTheme()"><span id="themeIcon">🌙</span><span id="themeLabel">Dark</span></button>
+      <button onclick="downloadImage()"><span>📥</span><span>Download PNG</span></button>
+      <button onclick="window.print()"><span>🖨️</span><span>Print / PDF</span></button>
     </div>
   </div>
 
+  <!-- SKIP TO CONTENT (accessibility) -->
   <a href="#main-content" class="skip-to-content">Skip to content</a>
 
   <main id="main-content" role="main">
-
-    <!-- HERO -->
-    <header class="hero">
-      <div class="badge animate"><span class="dot"></span>SKILL.md &nbsp;·&nbsp; v0.3.2 &nbsp;·&nbsp; MIT</div>
-      <h1 class="animate delay-1">Visualize</h1>
-      <p class="lede animate delay-2">Create a self-contained HTML file — dashboard, infographic, deck. Invoke with <code>/visuals:visualize</code>, “visualize this”, or “이거 시각화해줘”.</p>
-      <div class="meta-row animate delay-3">
-        <span class="pill"><strong>Author</strong> careerhackeralex</span>
-        <span class="pill"><strong>Category</strong> document-creation</span>
-        <span class="pill"><strong>Model</strong> sonnet tier</span>
-        <span class="pill"><strong>Invocation</strong> user-entry only</span>
-        <span class="pill"><strong>Help</strong> <code>-h</code> · <code>--help</code> · <code>help</code></span>
-        <span class="pill"><strong>Tags</strong> visualization · html · slides · dashboard · infographic</span>
-      </div>
-    </header>
-
-    <!-- CRITICAL REQUIREMENTS -->
-    <section data-reveal>
-      <div class="sec-head"><span class="sec-num">01</span><h2>Critical Requirements</h2></div>
-      <p class="sec-sub">Followed for every visualization — the full list lives in <code>references/requirements.md</code>. Always start from <code>references/skeleton.md</code>.</p>
-
-      <div class="warn-banner">
-        <span class="ico">⚠️</span>
-        <div>
-          <strong>Never write this HTML from scratch.</strong>
-          <p class="text-secondary" style="margin-top:4px; font-size:0.92rem;">Start from the skeleton, fill its content slot, save one file. Then <code>bash "$_skill/lib/vendor/verify-html.sh" --profile viz &lt;out&gt;.html</code> must exit 0 — <code>$_skill</code> is resolved by the guard block atop <code>references/checklist.md</code> (<code>$CLAUDE_PLUGIN_ROOT/skills/visualize</code>, else <code>$HERMES_SKILL_DIR</code>). The human-judgement items in <code>references/checklist.md</code> are checked by hand. An optional browser render check follows it — see section 08.</p>
-        </div>
-      </div>
-
-      <div class="grid grid-3">
-        <div class="card req-card">
-          <span class="rnum">01</span>
-          <h4>CSS Custom Properties</h4>
-          <p>Exact names required: <code>--bg</code>, <code>--surface</code>, <code>--surface-hover</code>, <code>--border</code>, <code>--text</code>, <code>--text-secondary</code>, <code>--accent</code>, <code>--accent-secondary</code>, <code>--positive</code>, <code>--negative</code>, <code>--warning</code>.</p>
-        </div>
-        <div class="card req-card">
-          <span class="rnum">02</span>
-          <h4>Utility Menu</h4>
-          <p><code>.viz-menu</code> with <code>.viz-menu-toggle</code> + <code>.viz-menu-dropdown</code>: download PNG (<code>downloadImage()</code>), print (<code>window.print()</code>), and the html-to-image CDN script. Full implementation in <code>references/menu.md</code>.</p>
-        </div>
-        <div class="card req-card">
-          <span class="rnum">03</span>
-          <h4>Theme Classes</h4>
-          <p>Define <strong>both</strong> <code>.theme-light</code> and <code>.theme-dark</code> in the stylesheet — class-based only, never <code>@media prefers-color-scheme</code>.</p>
-        </div>
-        <div class="card req-card">
-          <span class="rnum">04</span>
-          <h4>Semantic HTML</h4>
-          <p><code>&lt;main id="main-content"&gt;</code>, multiple <code>&lt;section&gt;</code> elements, and a skip-to-content link.</p>
-        </div>
-        <div class="card req-card">
-          <span class="rnum">05</span>
-          <h4>Chart.js (charts only)</h4>
-          <p>CDN before <code>&lt;/head&gt;</code>, <code>Chart.defaults.animation = false;</code> immediately after, ChartManager pattern preferred. See <code>references/chartjs-patterns.md</code>.</p>
-        </div>
-        <div class="card req-card">
-          <span class="rnum">06</span>
-          <h4>Responsive Design</h4>
-          <p>No horizontal overflow at 375px. Font hierarchy: <code>h1 ≥ 3rem</code>, <code>h2 ≥ 2rem</code>, <code>h3 ≥ 1.5rem</code>, body = 1rem. See <code>references/sizing-rules.md</code>.</p>
-        </div>
-        <div class="card req-card">
-          <span class="rnum">07</span>
-          <h4>Print &amp; Accessibility</h4>
-          <p><code>@media print</code>, <code>@media (prefers-reduced-motion: reduce)</code>, and aria-labels on all interactive elements and charts.</p>
-        </div>
-        <div class="card req-card">
-          <span class="rnum">08</span>
-          <h4>Entrance Animations</h4>
-          <p><code>.animate</code> classes or <code>data-reveal</code> — patterns in <code>references/animations.md</code>.</p>
-        </div>
-        <div class="card req-card">
-          <span class="rnum">09</span>
-          <h4>JavaScript</h4>
-          <p><code>cycleTheme()</code>, <code>toggleMenu()</code>, and all top-level variables in the generated HTML use <code>var</code> (never <code>let</code>/<code>const</code> — avoids TDZ errors with CDN-loaded libraries).</p>
-        </div>
-        <div class="card req-card">
-          <span class="rnum">10</span>
-          <h4>Bedrock-Safe Output</h4>
-          <p>One <code>Write</code> call for the whole file, and never echo the generated HTML back into chat. <code>references/bedrock-safe-write.md</code> § Hard Rules owns this rule in full — read it before delivering.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- CORE PRINCIPLES -->
-    <section data-reveal>
-      <div class="sec-head"><span class="sec-num">02</span><h2>Core Principles</h2></div>
-      <p class="sec-sub">Six guardrails that keep every output professional, portable, and content-first.</p>
-      <div class="grid grid-3">
-        <div class="card principle">
-          <h4><span class="pico"><svg class="i" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/></svg></span>Single-file HTML</h4>
-          <p>One <code>.html</code> file, inline CSS/JS, opens anywhere, works offline.</p>
-        </div>
-        <div class="card principle">
-          <h4><span class="pico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2"/></svg></span>Light-theme optimized</h4>
-          <p>Modern designs prioritize light mode. Dark available via toggle.</p>
-        </div>
-        <div class="card principle">
-          <h4><span class="pico"><svg class="i" viewBox="0 0 24 24"><path d="M12 2l2.4 7.4H22l-6 4.4 2.3 7.2L12 16.6 5.7 21l2.3-7.2-6-4.4h7.6z"/></svg></span>Beautiful by default</h4>
-          <p>First output looks professional with zero iteration.</p>
-        </div>
-        <div class="card principle">
-          <h4><span class="pico"><svg class="i" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>Content-first</h4>
-          <p>Visualization serves the message. Never sacrifice clarity for aesthetics.</p>
-        </div>
-        <div class="card principle">
-          <h4><span class="pico"><svg class="i" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></span>Responsive</h4>
-          <p>Works on desktop, tablet, mobile unless explicitly fixed-dimension.</p>
-        </div>
-        <div class="card principle">
-          <h4><span class="pico"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg></span>Visual restraint</h4>
-          <p>No floating gradient orbs, rainbow borders, or ornamental animations.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- VISUALIZATION TYPES -->
-    <section data-reveal>
-      <div class="sec-head"><span class="sec-num">03</span><h2>Visualization Types</h2></div>
-      <p class="sec-sub">Choose the right format — structural patterns in <code>references/types.md</code>, type-specific rules (Carousel, Slide Deck, Poster, Auto-Recommend, interactivity, layout variation) in <code>references/type-rules.md</code>. When content arrives without a specified format: analyze → recommend 1–2 formats → wait for confirmation.</p>
-      <div class="chips">
-        <span class="chip">Slide deck</span>
-        <span class="chip">Presentation</span>
-        <span class="chip">Infographic</span>
-        <span class="chip">Dashboard</span>
-        <span class="chip">Flowchart</span>
-        <span class="chip">Diagram</span>
-        <span class="chip">Timeline</span>
-        <span class="chip">Comparison table</span>
-        <span class="chip">Data visualization</span>
-        <span class="chip">Landing page</span>
-        <span class="chip">One-pager</span>
-        <span class="chip">Org chart</span>
-        <span class="chip">Mind map</span>
-        <span class="chip">Process flow</span>
-        <span class="chip">Kanban board</span>
-        <span class="chip">Report summary</span>
-        <span class="chip">Carousel</span>
-        <span class="chip">Poster</span>
-      </div>
-    </section>
-
-    <!-- OUTPUT RULES -->
-    <section data-reveal>
-      <div class="sec-head"><span class="sec-num">04</span><h2>Output Rules</h2></div>
-      <p class="sec-sub">Start from <code>references/skeleton.md</code> — never write HTML from scratch. Write exactly one <code>.html</code> file.</p>
-      <ul class="rule-list">
-        <li><span class="k">File input</span><span class="v"><code>/visualize /path/abc.md</code> → same directory, same basename, <code>.html</code> extension.</span></li>
-        <li><span class="k">No input</span><span class="v">Save to <code>~/Downloads/</code> with a descriptive kebab-case name.</span></li>
-        <li><span class="k">User path</span><span class="v">A user-specified output path is always honored.</span></li>
-        <li><span class="k">Libraries</span><span class="v">Reveal.js nav pattern and the full CDN library list live in <code>references/libraries.md</code>.</span></li>
-        <li><span class="k">Graphics</span><span class="v">SVG for icons and simple graphics — never external image URLs unless the user provides them.</span></li>
-      </ul>
-    </section>
-
-    <!-- DESIGN SYSTEM -->
-    <section data-reveal>
-      <div class="sec-head"><span class="sec-num">05</span><h2>Design System</h2></div>
-      <p class="sec-sub">Inter font mandatory · class-based theming only · minimum CSS variables below. Full specs in <code>references/design-system.md</code> and <code>references/css-techniques.md</code>.</p>
-      <div class="grid grid-2">
-        <div class="card">
-          <h3 style="margin-bottom:10px;">Minimum CSS variables</h3>
-          <p class="text-secondary" style="font-size:0.92rem;">SKILL.md's minimum is <code>--bg/--surface/--text/--accent/--border</code>; requirement 01 names the full set, shown in both themes.</p>
-          <div class="vars">
-            <span class="swatch"><i style="background:var(--bg)"></i>--bg</span>
-            <span class="swatch"><i style="background:var(--surface)"></i>--surface</span>
-            <span class="swatch"><i style="background:var(--border)"></i>--border</span>
-            <span class="swatch"><i style="background:var(--text)"></i>--text</span>
-            <span class="swatch"><i style="background:var(--accent)"></i>--accent</span>
-            <span class="swatch"><i style="background:var(--accent-secondary)"></i>--accent-secondary</span>
-            <span class="swatch"><i style="background:var(--positive)"></i>--positive</span>
-            <span class="swatch"><i style="background:var(--negative)"></i>--negative</span>
-            <span class="swatch"><i style="background:var(--warning)"></i>--warning</span>
-          </div>
-        </div>
-        <div class="card">
-          <h3 style="margin-bottom:10px;">After writing the file</h3>
-          <p class="text-secondary" style="font-size:0.92rem; margin-bottom:14px;">Always do all three:</p>
-          <ul class="rule-list" style="gap:10px;">
-            <li><span class="k">1</span><span class="v">Auto-open: <code>xdg-open</code> (Linux/WSL) · <code>open</code> (macOS) the <code>.html</code> file — never <code>wslview</code>, it errors on HTML.</span></li>
-            <li><span class="k">2</span><span class="v">Return URL: include <code>file://&lt;absolute-path&gt;</code> in the response.</span></li>
-            <li><span class="k">3</span><span class="v">Do <strong>not</strong> echo the generated HTML into chat — summary, URL and open command only. See <code>references/bedrock-safe-write.md</code>.</span></li>
-          </ul>
-          <p class="text-secondary" style="font-size:0.88rem; margin-top:14px;">Status line: <code>[OK] visuals:visualize type=&lt;…&gt; out=&lt;path&gt;</code> · on failure <code>[FAIL] visuals:visualize step=&lt;n&gt; detail=&lt;reason&gt;</code>.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- CONTEXT AWARENESS -->
-    <section data-reveal>
-      <div class="sec-head"><span class="sec-num">06</span><h2>Context Awareness</h2></div>
-      <div class="callout">
-        <p>This skill runs mid-conversation. Use all available context — conversation history, URLs (crawl + extract), pasted data (CSV/JSON → charts), code/architecture (→ system diagrams). <strong style="color:var(--text)">Always use real content — never placeholder data.</strong></p>
-      </div>
-    </section>
-
-    <!-- PROCESS -->
-    <section data-reveal>
-      <div class="sec-head"><span class="sec-num">07</span><h2>Process</h2></div>
-      <p class="sec-sub">Five steps from intent to verified output. Run them in order, and stop with <code>[FAIL]</code> on an unresolved ambiguous format or an unfixed <code>verify-html.sh</code> failure.</p>
-      <div class="steps">
-        <div class="step">
-          <div class="sdot">1</div>
-          <div><h4>Understand</h4><p>Message, audience, format. If format is unclear, run Auto-Recommend from <code>references/type-rules.md</code> and wait for confirmation — never guess a format.</p></div>
-        </div>
-        <div class="step">
-          <div class="sdot">2</div>
-          <div><h4>Start from skeleton</h4><p>Open <code>references/skeleton.md</code>. Never start blank; if it cannot be loaded, stop and emit <code>[FAIL]</code>.</p></div>
-        </div>
-        <div class="step">
-          <div class="sdot">3</div>
-          <div><h4>Structure</h4><p>Outline the sections before filling the skeleton.</p></div>
-        </div>
-        <div class="step">
-          <div class="sdot">4</div>
-          <div><h4>Build</h4><p>Add content, charts, and styles. All colors as CSS variables.</p></div>
-        </div>
-        <div class="step">
-          <div class="sdot">5</div>
-          <div><h4>Verify</h4><p><code>bash "$_skill/lib/vendor/verify-html.sh" --profile viz &lt;out&gt;.html</code> must exit 0 (resolve <code>$_skill</code> with the guard block atop <code>references/checklist.md</code>), then the human-judgement items in <code>references/checklist.md</code>. Optional render check: <code>node "$_skill/lib/vendor/render-check.mjs" --profile viz &lt;out&gt;.html</code> — its <code>[FAIL]</code>s (exit 1) are fixed and re-run like verify-html's; exit 3 means skipped (no Node/Playwright/Chromium, or no network), relay its <code>[MISSING]</code>/<code>[SKIP]</code> lines (<code>references/render-checks.md</code>); with a screenshot, optionally self-score per <code>references/vision-eval.md</code>.</p></div>
-        </div>
-      </div>
-      <p class="text-secondary" style="font-size:0.9rem;">Chart.js patterns → <code>references/chartjs-patterns.md</code> · Debugging → <code>references/debugging.md</code> · Bedrock-safe delivery → <code>references/bedrock-safe-write.md</code></p>
-    </section>
-
-    <!-- RENDER CHECK -->
-    <section data-reveal>
-      <div class="sec-head"><span class="sec-num">08</span><h2>Optional Render Check</h2></div>
-      <p class="sec-sub"><code>verify-html.sh</code> reads the file as text; <code>render-check.mjs</code> loads it in headless Chromium for the rules that need computed style or script output. Run it only after <code>verify-html.sh</code> exits 0 — it never replaces that step. Details in <code>references/render-checks.md</code>.</p>
-      <div class="grid grid-2">
-        <div class="card">
-          <h3 style="margin-bottom:10px;">Exit codes</h3>
-          <p class="text-secondary" style="font-size:0.92rem; margin-bottom:14px;"><code>node "$_skill/lib/vendor/render-check.mjs" --profile viz &lt;out&gt;.html</code>:</p>
-          <div class="exit-panel" id="exitPanel0"><h4>Exit 0 — Every check passed</h4><p class="do">Continue.</p></div>
-          <div class="exit-panel" id="exitPanel1"><h4>Exit 1 — At least one [FAIL]</h4><p class="do">Fix the HTML, rewrite the file, run it again — like a verify-html failure.</p></div>
-          <div class="exit-panel" id="exitPanel2"><h4>Exit 2 — Usage or file error</h4><p class="do">Includes a local file that did not reach load within 30s (cannot load). Fix the command line or the file.</p></div>
-          <div class="exit-panel" id="exitPanel3"><h4>Exit 3 — Skipped, nothing was checked</h4><p class="do">Node, global playwright or its Chromium is missing, Chromium failed to launch ([MISSING]), or an external http(s) resource could not be fetched ([SKIP] network). Tell the user, relay the [MISSING] / [SKIP] lines exactly as printed, and continue with delivery. node: command not found (exit 127) means the same.</p></div>
-        </div>
-        <div class="card">
-          <h3 style="margin-bottom:10px;">What <code>--profile viz</code> checks</h3>
-          <ul class="check-list">
-            <li><code>zero-console-errors</code> — no console error or uncaught exception.</li>
-            <li><code>no-overflow-375</code> / <code>-768</code> / <code>-1440</code> — <code>scrollWidth</code> within the viewport.</li>
-            <li><code>theme-toggle-works</code> — the toggle changes the <code>html</code> class.</li>
-            <li><code>theme-colors-distinct</code> — background differs from text, and between themes.</li>
-            <li><code>chart-container-dimensions</code> — every Chart.js canvas parent is ≥ 300px tall.</li>
-            <li><code>chart-tooltips-enabled</code> — no chart disables tooltips.</li>
-            <li><code>section-spacing</code> — stacked outermost sections ≥ 48px apart.</li>
-            <li><code>card-padding</code> — every <code>.card</code> has ≥ 24px padding (≥ 20px in a timeline).</li>
-          </ul>
-        </div>
-      </div>
-      <p class="text-secondary" style="font-size:0.9rem; margin-top:14px;">A skipped render check never blocks delivery. Setup (<code>npm install -g playwright</code>, <code>npx playwright install chromium</code>) is a human decision — the checker never installs anything.</p>
-    </section>
-
-    <!-- RELATED SKILLS -->
-    <section data-reveal>
-      <div class="sec-head"><span class="sec-num">09</span><h2>Related Skills</h2></div>
-      <p class="sec-sub">The boundary is the deliverable, never the topic. This skill owns everything visual that is not one of the two below.</p>
-      <div class="grid grid-2">
-        <div class="card">
-          <h4 style="font-size:1.08rem; font-weight:700; margin-bottom:8px;">visuals:md-to-scrolldeck</h4>
-          <p class="text-secondary" style="font-size:0.92rem;">A Markdown file into a vertical scroll-snap deck. Everything else — dashboards, infographics, posters, horizontal decks — stays here.</p>
-        </div>
-        <div class="card">
-          <h4 style="font-size:1.08rem; font-weight:700; margin-bottom:8px;">visuals:excalidraw-diagram</h4>
-          <p class="text-secondary" style="font-size:0.92rem;">When the deliverable is an <code>.excalidraw</code> file rather than HTML.</p>
-        </div>
-      </div>
-      <p class="text-secondary" style="font-size:0.9rem; margin-top:14px;">In-chat charts and Artifacts go to the built-in dataviz instead.</p>
-    </section>
-
-    <footer>
-      <p>Generated from <code>skills/visualize/SKILL.md</code> · careerhackeralex · MIT License</p>
-    </footer>
-
+    <div class="guide"><header><p>VISUALS · SKILL GUIDE</p><h1>정보를 시각적으로</h1><p>대시보드, 인포그래픽, 포스터와 덱을 하나의 HTML 파일로 만듭니다.</p></header><section><h2>작업 흐름</h2><div class="grid"><article class="card"><h3>CSS Custom Properties</h3><p>일관된 색상 토큰을 정의합니다.</p></article><article class="card"><h3>Utility Menu</h3><p>테마, 이미지 저장과 인쇄 메뉴를 제공합니다.</p></article><article class="card"><h3>Theme Classes</h3><p>밝은 테마와 어두운 테마를 클래스 기반으로 구현합니다.</p></article><article class="card"><h3>Semantic HTML</h3><p>main 랜드마크, 건너뛰기 링크와 의미 있는 섹션을 사용합니다.</p></article><article class="card"><h3>Chart.js (charts only)</h3><p>차트가 있을 때 접근성과 정적 렌더링을 확인합니다.</p></article><article class="card"><h3>Responsive Design</h3><p>작은 화면에서 가로 오버플로 없이 읽히도록 구성합니다.</p></article><article class="card"><h3>Print &amp; Accessibility</h3><p>인쇄, 동작 감소와 접근 가능한 레이블을 지원합니다.</p></article><article class="card"><h3>Entrance Animations</h3><p>내용 이해를 방해하지 않는 애니메이션을 사용합니다.</p></article><article class="card"><h3>JavaScript</h3><p>유틸리티 함수와 안정적인 최상위 변수 선언을 유지합니다.</p></article><article class="card"><h3>Bedrock-Safe Output</h3><p>한 번에 파일을 작성하고 HTML 본문은 채팅에 출력하지 않습니다.</p></article></div></section><section><h2>검증과 경계</h2><p>lib/vendor/verify-html.sh --profile viz를 실행합니다. visuals:slides는 Markdown 발표 덱, visuals:excalidraw-diagram은 편집 가능한 다이어그램을 담당합니다.</p></section><footer>Source: skills/visualize/SKILL.md</footer></div>
   </main>
+
+  <!-- EXAMPLE: Exclusive accordion (only one open at a time, no JS needed) -->
+  <!--
+  <details name="faq" open>
+    <summary>Section 1</summary>
+    <div class="section-body"><p>Content</p></div>
+  </details>
+  <details name="faq">
+    <summary>Section 2</summary>
+    <div class="section-body"><p>Content</p></div>
+  </details>
+  -->
+
+  <!-- EXAMPLE: Popover (zero-JS tooltip/info panel) -->
+  <!--
+  <button popovertarget="info-panel">Details</button>
+  <div id="info-panel" popover>
+    <h3>More Information</h3>
+    <p>Content shown on click, no JS needed.</p>
+  </div>
+  -->
 
   <script>
     // === Menu ===
     function toggleMenu() {
-      var dropdown = document.getElementById('vizMenuDropdown');
+      var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
       if (dropdown) dropdown.classList.toggle('open');
     }
-    document.addEventListener('click', function(e) {
+    document.addEventListener('click', e => {
       if (!e.target.closest('.viz-menu')) {
-        var dropdown = document.getElementById('vizMenuDropdown');
+        var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
         if (dropdown) dropdown.classList.remove('open');
       }
     });
-    document.addEventListener('keydown', function(e) {
+    document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        var dropdown = document.getElementById('vizMenuDropdown');
+        var dropdown = document.getElementById('vizMenuDropdown') || document.getElementById('vizMenu');
         if (dropdown) dropdown.classList.remove('open');
       }
     });
 
     // === Theme (class-based, OS detection on first visit) ===
     var savedTheme = localStorage.getItem('viz-theme');
-    var currentTheme = savedTheme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    // Only 'light'/'dark' are valid: an older menu stored '0'/'1'/'2' under this key.
+    var currentTheme = savedTheme === 'light' || savedTheme === 'dark' ? savedTheme : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
     function applyTheme(t) {
       document.documentElement.className = 'theme-' + t;
       document.getElementById('themeIcon').textContent = t === 'dark' ? '🌙' : '☀️';
       document.getElementById('themeLabel').textContent = t === 'dark' ? 'Dark' : 'Light';
       localStorage.setItem('viz-theme', t);
       currentTheme = t;
+      if (typeof onThemeChange === 'function') onThemeChange();
     }
     function cycleTheme() { applyTheme(currentTheme === 'dark' ? 'light' : 'dark'); }
     applyTheme(currentTheme);
 
-    // === Scroll Reveal ===
-    document.querySelectorAll('[data-reveal]').forEach(function(el) { el.classList.add('reveal'); });
+    // === Scroll Reveal (adds .reveal then .visible — content visible without JS) ===
+    document.querySelectorAll('[data-reveal]').forEach(el => el.classList.add('reveal'));
     var revealObserver = new IntersectionObserver(function(entries) {
       entries.forEach(function(e) { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach(function(el) { revealObserver.observe(el); });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // === Number Counter (use data-count="77" data-suffix="%" on elements) ===
+    function animateCounters() {
+      document.querySelectorAll('[data-count]').forEach(function(el) {
+        if (el.dataset.counted) return;
+        el.dataset.counted = '1';
+        var target = parseFloat(el.dataset.count), prefix = el.dataset.prefix || '', suffix = el.dataset.suffix || '';
+        var start = performance.now(), duration = 1200;
+        (function tick(now) {
+          var p = Math.min((now - start) / duration, 1), eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = prefix + Math.round(target * eased).toLocaleString() + suffix;
+          if (p < 1) requestAnimationFrame(tick);
+        })(start);
+      });
+    }
+    var counterEl = document.querySelector('[data-count]');
+    if (counterEl) {
+      var cObs = new IntersectionObserver(function(entries) {
+        entries.forEach(function(e) { if (e.isIntersecting) { animateCounters(); cObs.disconnect(); } });
+      }, { threshold: 0.3 });
+      cObs.observe(counterEl);
+    }
 
     // === Download PNG ===
     async function downloadImage() {
@@ -532,6 +279,24 @@
       } catch(e) { console.error('Download failed:', e); }
       menu.style.display = '';
     }
+
+    // === Chart.js Pattern (use when file has Chart.js) ===
+    // var chartsBuilt = false;
+    // function buildCharts() {
+    //   if (chartsBuilt || typeof Chart === 'undefined') return;
+    //   // A canvas holding a chart cannot take another: Chart.js throws "Canvas is already in use".
+    //   document.querySelectorAll('canvas').forEach(function(cv) { var old = Chart.getChart(cv); if (old) old.destroy(); });
+    //   var isDark = document.documentElement.classList.contains('theme-dark');
+    //   var textColor = isDark ? '#EDEDED' : '#0f172a';
+    //   var borderColor = isDark ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.1)';
+    //   // Create charts with theme-aware colors
+    //   chartsBuilt = true;
+    // }
+    // // applyTheme() calls this on load, before the charts exist: only rebuild built ones.
+    // function onThemeChange() { if (!chartsBuilt) return; chartsBuilt = false; buildCharts(); }
+    // window.addEventListener('load', buildCharts);
+
+    // === YOUR SCRIPTS BELOW (use var for top-level variables, define onThemeChange for chart re-renders) ===
   </script>
 </body>
 </html>

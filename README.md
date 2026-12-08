@@ -1,7 +1,7 @@
 # visuals-skills
 
 Three skills for turning content into something you can show — a self-contained
-HTML deck or dashboard, a vertical scroll deck built from a Markdown report, or
+HTML deck or dashboard, a presentation deck built from a Markdown report, or
 an Excalidraw architecture diagram. Packaged as a single plugin named `visuals`,
 installable on six coding-agent harnesses.
 
@@ -10,17 +10,17 @@ installable on six coding-agent harnesses.
 | Skill | Invoke | What it does |
 |-------|--------|--------------|
 | `visualize` | `/visuals:visualize [<file-or-content>]` | Writes one self-contained HTML file — deck, dashboard, infographic, poster, flowchart, timeline, carousel. Starts from a fixed skeleton and a design system, never from a blank page. The general-purpose default. |
-| `md-to-scrolldeck` | `/visuals:md-to-scrolldeck <input.md> [--slides n] [--outline-only]` | Compresses one Markdown document into a vertical scroll-snap deck (scrollytelling) for leadership review: progress bar, phase header, dot rail, arrow-key nav, print-ready. Prints its slide outline before writing anything. |
+| `slides` | `/visuals:slides <input.md> [--detail] [--outline-only]` | Turns one Markdown document into a 1280×720 HTML presentation with controls, a contents menu, progress, and print support. Prints its slide outline before writing anything. |
 | `excalidraw-diagram` | `/visuals:excalidraw-diagram <topic-or-spec>` | Generates `.excalidraw` JSON that argues visually rather than labelling boxes, renders it to PNG, looks at the render, and fixes it against a 23-item checklist before delivering. |
 
 Pick by deliverable, not by topic: `.excalidraw` file -> `excalidraw-diagram`;
-Markdown in and a vertical scroll deck out -> `md-to-scrolldeck`; everything
+Markdown in and a presentation deck out -> `slides`; everything
 else visual -> `visualize`.
 
 ### Visual guides and worked examples (GitHub Pages)
 
 - `visualize` — [visual guide](https://deity719.github.io/visuals-skills/skill-guides/visualize.html) · [usage example](https://deity719.github.io/visuals-skills/skill-output/visualize-usage.html) (Markdown to HTML output)
-- `md-to-scrolldeck` — [visual guide](https://deity719.github.io/visuals-skills/skill-guides/md-to-scrolldeck.html) · [usage example](https://deity719.github.io/visuals-skills/skill-output/md-to-scrolldeck-usage.html) (Markdown to vertical scroll deck)
+- `slides` — [visual guide](https://deity719.github.io/visuals-skills/skill-guides/slides.html) · [usage example](https://deity719.github.io/visuals-skills/skill-output/slides-usage.html) (Markdown to presentation deck)
 - `excalidraw-diagram` — [visual guide](https://deity719.github.io/visuals-skills/skill-guides/excalidraw-diagram.html) · [usage example](https://deity719.github.io/visuals-skills/skill-output/excalidraw-diagram-usage.html) (prompt to diagram)
 
 Both trees are in the repo — [`docs/skill-guides/`](docs/skill-guides) holds the
@@ -87,7 +87,7 @@ read the one file for the harness you are on.
 | Skill | Claude Code | Codex | Kimi | Gemini / Antigravity | Hermes | OpenCode |
 |-------|:-----------:|:-----:|:----:|:--------------------:|:------:|:--------:|
 | `visualize` | full | full | full | full | full | full |
-| `md-to-scrolldeck` | full | full | full | full | full | full |
+| `slides` | full | full | full | full | full | full |
 | `excalidraw-diagram` | full | needs image read-back | needs image read-back | needs image read-back | needs image read-back | needs image read-back |
 
 *needs image read-back* — Step 3 renders the diagram to PNG and then *looks at
@@ -105,7 +105,7 @@ Manifests live at the repo root and all point at one flat `skills/` directory:
 
 ```
 .
-├── skills/{visualize,md-to-scrolldeck,excalidraw-diagram}/
+├── skills/{visualize,slides,excalidraw-diagram}/
 │   ├── SKILL.md
 │   ├── references/
 │   └── examples/ · evals/
@@ -165,7 +165,7 @@ tracked as
 
 These skills were extracted from
 [`dEitY719/dotfiles`](https://github.com/dEitY719/dotfiles)
-(`claude/skills/devx-{visualize,md-to-scrolldeck,excalidraw-diagram}`) as a
+(`the former dotfiles skill directories`) as a
 content snapshot — no history rewriting. The source commit SHA is recorded in
 this repo's conversion commit message. The `devx-` prefix is dropped here
 because the plugin namespace (`visuals:`) now supplies it. The dotfiles copies
@@ -174,7 +174,7 @@ stay in place until Phase 4 of that repo's migration plan.
 `visualize` and `excalidraw-diagram` originate upstream — `visualize` by
 careerhackeralex, `excalidraw-diagram` by
 [coleam00](https://github.com/coleam00/excalidraw-diagram-skill);
-`md-to-scrolldeck` was written by [@dEitY719](https://github.com/dEitY719).
+`slides` was written by [@dEitY719](https://github.com/dEitY719).
 The manifests carry only `author: dEitY719` (the packager) and `license: MIT`,
 because Claude Code's manifest schema rejects any other top-level field, so
 this section is where upstream authorship is recorded.

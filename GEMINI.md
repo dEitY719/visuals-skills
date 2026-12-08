@@ -8,7 +8,7 @@ all three.
 | Skill | Read | Use when |
 |-------|------|----------|
 | `visualize` | `@./skills/visualize/SKILL.md` | The deliverable is a single self-contained HTML file — deck, dashboard, infographic, poster, flowchart, timeline, carousel. The default choice. |
-| `md-to-scrolldeck` | `@./skills/md-to-scrolldeck/SKILL.md` | The input is one Markdown file and the deliverable is a vertical scroll-snap deck for leadership review. Narrower than `visualize`, and it owns the vertical scroll deck. |
+| `slides` | `@./skills/slides/SKILL.md` | The input is one Markdown file and the deliverable is a presentation deck for leadership review. Narrower than `visualize`, and it owns the presentation deck. |
 | `excalidraw-diagram` | `@./skills/excalidraw-diagram/SKILL.md` | The deliverable is an `.excalidraw` file — an architecture or concept diagram meant to be edited afterwards — not HTML. |
 
 Each skill's `references/` directory holds the detail it loads on demand;
@@ -17,7 +17,7 @@ front — `visualize` alone has seventeen.
 
 ## Choosing between them
 
-- Markdown file in, slides out, scrolled vertically -> `md-to-scrolldeck`.
+- Markdown file in, fixed-canvas presentation out -> `slides`.
 - `.excalidraw` out -> `excalidraw-diagram`.
 - Everything else visual -> `visualize`.
 
@@ -57,7 +57,7 @@ instead — `agy` shares `~/.gemini` but not Gemini CLI's tool names.
   Chromium. Without them, emit `[FAIL] visuals:excalidraw-diagram` at Step 5
   rather than delivering an unvalidated diagram.
 - **Render check prerequisites.** The optional render check (`lib/vendor/render-check.mjs`, after `verify-html.sh`) needs Node 18+, a global `playwright` and its Chromium. It never installs them. Exit 3 means it skipped every check (missing or unlaunchable Chromium, or an external resource that could not be fetched): tell the user the render check was skipped, pass on its `[MISSING]` / `[SKIP] network` lines exactly, and continue. Exit 1 is a `[FAIL]` to fix and re-run. Certificate checks stay on unless the user sets `RENDER_CHECK_IGNORE_HTTPS_ERRORS=1`. Delivery is never blocked by it.
-- **Auto-open.** `visualize` and `md-to-scrolldeck` end by opening the file
+- **Auto-open.** `visualize` and `slides` end by opening the file
   (`xdg-open` on Linux/WSL, `open` on macOS). In a headless session that is a
   no-op; report the `file://` path instead.
 
@@ -70,7 +70,7 @@ instead — `agy` shares `~/.gemini` but not Gemini CLI's tool names.
 - **Never invent data.** Charts, figures, and timelines use the user's real
   content; placeholder numbers are a defect, not a draft.
 - `visualize` asks before choosing a format when the user did not name one, and
-  `md-to-scrolldeck` prints its slide outline before writing any HTML. Use
+  `slides` prints its slide outline before writing any HTML. Use
   `ask_user`; an auto-approve session setting is not the user's answer.
 - Every skill writes exactly one output file per run, at the path its `SKILL.md`
   derives. Honour a user-specified path over the default.

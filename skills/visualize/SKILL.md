@@ -3,8 +3,8 @@ name: visualize
 description: >-
   Create a self-contained HTML file — dashboard, infographic, deck. Use for
   /visuals:visualize, "visualize this", "이거 시각화해줘". 인챗 차트/Artifact 는
-  built-in dataviz, Excalidraw 는 visuals:excalidraw-diagram, 세로 스크롤 덱은
-  visuals:md-to-scrolldeck.
+  built-in dataviz, Excalidraw 는 visuals:excalidraw-diagram, Markdown 발표 덱은
+  visuals:slides.
 disable-model-invocation: true
 license: MIT
 metadata:
@@ -93,7 +93,7 @@ Chart.js patterns → [references/chartjs-patterns.md](references/chartjs-patter
 
 ## Related Skills
 
-`visuals:md-to-scrolldeck` — a Markdown file into a vertical scroll-snap deck;
+`visuals:slides` — a Markdown file into a presentation deck;
 this skill owns everything else (dashboards, infographics, posters, horizontal
 decks) · `visuals:excalidraw-diagram` — when the deliverable is an `.excalidraw`
 file, not HTML.

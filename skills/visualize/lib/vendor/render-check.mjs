@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Optional render checks for the visualize and md-to-scrolldeck skills: the
+// Optional render checks for the visualize and slides skills: the
 // rules lib/verify-html.sh cannot see because they need a real browser -
 // computed styles, layout at three widths, JS results, console errors.
 // Ported from careerhackeralex/visualize 0.4.0 eval/pipeline (Layers 1-2,
@@ -314,49 +314,42 @@ if (profile === 'viz') {
     });
   });
 } else {
-  // The render-only items of md-to-scrolldeck's checklist.md (Scroll chrome,
-  // Print); the token presence of each is verify-html.sh's job.
-  await check('slides-full-height', function () {
+  await check('canvas-and-visible-slide', async function () {
     return page.evaluate(function () {
-      var slides = [...document.querySelectorAll('.slide')];
-      if (!slides.length) return [false, 'no .slide elements'];
-      var short = slides.filter(function (el) { return el.offsetHeight < innerHeight - 1; });
-      return [short.length === 0, short.length + ' slide(s) shorter than the viewport: ' +
-        short.slice(0, 5).map(function (el) {
-          return el.id ? '#' + el.id : 'slide ' + (slides.indexOf(el) + 1) + ' (' + el.tagName.toLowerCase() +
-            (el.className ? '.' + el.className.trim().split(/\s+/).join('.') : '') + ')';
-        }).join(', ')];
+      var slides = [...document.querySelectorAll('section.slide')];
+      var visible = slides.filter(function (s) { return getComputedStyle(s).display !== 'none'; });
+      var bad = slides.filter(function (s) { return parseFloat(getComputedStyle(s).width) !== 1280 || parseFloat(getComputedStyle(s).height) !== 720; });
+      return [slides.length > 0 && visible.length === 1 && bad.length === 0,
+        slides.length + ' slides, ' + visible.length + ' visible, ' + bad.length + ' with wrong dimensions'];
     });
   });
-  await check('scroll-snap-desktop', function () {
+  await check('numeric-hash', async function () {
     return page.evaluate(function () {
-      var snap = getComputedStyle(document.documentElement).scrollSnapType;
-      var loose = [...document.querySelectorAll('.slide')].filter(function (el) {
-        return getComputedStyle(el).scrollSnapAlign.indexOf('start') !== 0;
-      }).length;
-      // y axis (or its logical name, block) and mandatory; x or both alone do not page a vertical deck.
-      return [/^(y|block) mandatory$/.test(snap) && loose === 0,
-        'html scroll-snap-type "' + snap + '", ' + loose + ' slide(s) not aligned to start'];
+      var slides = [...document.querySelectorAll('section.slide')];
+      if (slides.length < 2) return [null, 'requires two slides'];
+      location.hash = '#2';
+      return new Promise(function (resolve) { setTimeout(function () {
+        var visible = slides.filter(function (s) { return getComputedStyle(s).display !== 'none'; });
+        resolve([visible.length === 1 && visible[0] === slides[1], '#2 did not select slide 2']);
+      }, 100); });
     });
   });
-  await page.setViewportSize({ width: 375, height: 812 });
-  await page.waitForTimeout(200);
-  await check('scroll-snap-off-mobile', function () {
+  await check('content-fits', async function () {
     return page.evaluate(function () {
-      var snap = getComputedStyle(document.documentElement).scrollSnapType;
-      return [snap === 'none', 'html scroll-snap-type at 375px is "' + snap + '" (snap must be off under 767px)'];
+      var slides = [...document.querySelectorAll('section.slide')];
+      var overflow = slides.filter(function (s) { var hidden = s.hidden; s.hidden = false; var bad = s.scrollHeight > s.clientHeight + 1 || s.scrollWidth > s.clientWidth + 1; s.hidden = hidden; return bad; });
+      return [overflow.length === 0, overflow.length + ' visible slide(s) overflow'];
     });
   });
-  await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ media: 'print' });
-  await check('print-hides-chrome', function () {
+  await check('print-shows-slides-hides-controls', function () {
     return page.evaluate(function () {
-      var shown = ['.progress', '.deck-header', '.deck-nav', '.next-cue'].filter(function (s) {
-        return [...document.querySelectorAll(s)].some(function (el) { return getComputedStyle(el).display !== 'none'; });
-      });
-      var snap = getComputedStyle(document.documentElement).scrollSnapType;
-      return [shown.length === 0 && snap === 'none', 'in print: visible ' + (shown.join(', ') || 'none') +
-        ', scroll-snap-type "' + snap + '"'];
+      var slides = [...document.querySelectorAll('section.slide')];
+      var hidden = slides.filter(function (s) { return getComputedStyle(s).display === 'none'; });
+      var controls = [...document.querySelectorAll('.deck-controls')];
+      var shown = controls.filter(function (s) { return getComputedStyle(s).display !== 'none'; });
+      return [slides.length > 0 && hidden.length === 0 && shown.length === 0,
+        hidden.length + ' slides hidden, ' + shown.length + ' controls visible in print'];
     });
   });
 }

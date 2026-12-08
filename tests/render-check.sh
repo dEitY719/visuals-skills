@@ -52,24 +52,9 @@ HTML
 sed -e 's|<p>Two</p>|<div style="width:600px">Two</div>|' \
     -e 's|^var current|console.error("boom"); var current|' "$tmp/good.html" >"$tmp/bad.html"
 
-# A minimal deck that meets every --profile deck render check.
-cat >"$tmp/deck.html" <<'HTML'
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><style>
-html { scroll-snap-type: y mandatory; }
-body { margin: 0; }
-.slide { min-height: 100vh; scroll-snap-align: start; }
-@media (max-width: 767px) { html { scroll-snap-type: none; } }
-@media print { html { scroll-snap-type: none; } }
-</style></head><body>
-<section class="slide" id="s1"><h1>One</h1></section>
-<section class="slide" id="s2"><p>Two</p></section>
-</body></html>
-HTML
-# Broken: horizontal snap, and a short slide with no id (its label must not be "#undefined").
-sed -e 's|y mandatory|x mandatory|' \
-    -e 's|<section class="slide" id="s2">|<section class="slide" style="min-height:0;height:200px">|' \
-    "$tmp/deck.html" >"$tmp/deck-bad.html"
+# A complete presentation deck and a broken canvas variant.
+cp "$root/docs/skill-output/slides-deck.html" "$tmp/deck.html"
+sed 's/width: 1280px; height: 720px; padding/width: 900px; height: 720px; padding/' "$tmp/deck.html" >"$tmp/deck-bad.html"
 # An external script on port 9, which Chromium blocks as unsafe (ERR_UNSAFE_PORT):
 # the environment, not the page, failed.
 sed 's|</body>|<script src="https://127.0.0.1:9/x.js"></script></body>|' "$tmp/good.html" >"$tmp/offline.html"
@@ -122,10 +107,7 @@ else
   rc=0
   node "$checker" --profile deck "$tmp/deck-bad.html" >"$tmp/out" 2>&1 || rc=$?
   if [ "$rc" -eq 1 ]; then ok "broken deck exits 1"; else bad "broken deck: exit $rc, expected 1"; fi
-  for want in "[FAIL] scroll-snap-desktop" "[FAIL] slides-full-height" "slide 2 (section.slide)"; do
-    if grep -qF -- "$want" "$tmp/out"; then ok "deck caught: $want"; else bad "broken deck output lacks '$want'"; fi
-  done
-  if grep -qF '#undefined' "$tmp/out"; then bad "short slide labelled #undefined"; else ok "short slide has a real label"; fi
+  if grep -qF '[FAIL] canvas-and-visible-slide' "$tmp/out"; then ok "broken canvas caught"; else bad "broken canvas was not reported"; fi
   expect "unreachable external resource skips" 3 "[SKIP] network: 1 external request(s) failed, first: https://127.0.0.1:9/x.js" \
     node "$checker" --profile viz "$tmp/offline.html"
   expect "external resource failing during the checks skips" 3 "[SKIP] network: 1 external request(s) failed, first: https://127.0.0.1:9/late.png" \

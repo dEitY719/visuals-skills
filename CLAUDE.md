@@ -12,12 +12,12 @@ three skills that turn content into a visual deliverable:
 | Skill | Role |
 |-------|------|
 | `visualize` | One self-contained HTML file — deck, dashboard, infographic, poster, flowchart, timeline, carousel. The general-purpose default. |
-| `md-to-scrolldeck` | One Markdown file into a vertical scroll-snap deck (scrollytelling) for leadership review. |
+| `slides` | One Markdown file into a 1280×720 HTML presentation from Markdown. |
 | `excalidraw-diagram` | An `.excalidraw` architecture or concept diagram, rendered to PNG and self-audited against a 23-item checklist. |
 
 The boundary between them is the deliverable, not the topic: `.excalidraw` file
--> `excalidraw-diagram`; Markdown in and a vertical scroll deck out ->
-`md-to-scrolldeck`; everything else visual -> `visualize`. Each `SKILL.md` ends
+-> `excalidraw-diagram`; Markdown in and a presentation deck out ->
+`slides`; everything else visual -> `visualize`. Each `SKILL.md` ends
 with a "Related Skills" section stating that boundary — keep those three in sync
 when you change one.
 
@@ -86,7 +86,7 @@ link — one tool rename must stay one edit across all fifteen repos (NF-2).
   `.excalidraw` JSON back into chat — a summary plus a `file://` path only. The
   failure mode this prevents is documented in
   `skills/visualize/references/bedrock-safe-write.md` and
-  `skills/md-to-scrolldeck/references/font-and-bedrock-safety.md`. Those two are
+  `skills/slides/references/font-and-bedrock-safety.md`. Those two are
   the **owners** of the rule — two of them on purpose, because the size tables
   and `Edit`-anchor advice genuinely differ per deliverable. Every other
   statement of the rule in `references/` is a pointer, never a copy; only each
@@ -161,7 +161,7 @@ skills appear — so they were removed. Do not add them back, and do not add a
 custom `skills` array either; the runtime auto-scans `skills/`.
 
 **Upstream credit therefore lives in prose, not in the manifests.** `visualize`
-is by careerhackeralex, `excalidraw-diagram` by coleam00, `md-to-scrolldeck` by
+is by careerhackeralex, `excalidraw-diagram` by coleam00, `slides` by
 dEitY719. Three places carry that attribution and all three are load-bearing:
 `README.md`'s Provenance section, `skills/visualize/SKILL.md`, and
 `skills/excalidraw-diagram/README.md`. Dropping a third-party author's credit
