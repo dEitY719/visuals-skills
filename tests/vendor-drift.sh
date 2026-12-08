@@ -9,9 +9,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 fails=0
 # Listed, not globbed: a deleted copy must fail, not silently shrink the loop.
 for copy in skills/visualize/lib/vendor/verify-html.sh \
-            skills/md-to-scrolldeck/lib/vendor/verify-html.sh \
+            skills/slides/lib/vendor/verify-html.sh \
             skills/visualize/lib/vendor/render-check.mjs \
-            skills/md-to-scrolldeck/lib/vendor/render-check.mjs; do
+            skills/slides/lib/vendor/render-check.mjs; do
   src="lib/${copy##*/}"
   if cmp -s "$root/$src" "$root/$copy"; then
     printf '[OK] %s matches %s\n' "$copy" "$src"

@@ -35,8 +35,7 @@ know what the opening should set up. While reading, note:
 - the ask / call to action (this becomes the closing slide)
 - 3–5 structural phases (`WHY` → `WHAT` → `NOW` → `NEXT` → `START`); these
   become `data-phase` values and give the deck a shape
-- anything that is reference material, appendix, a link dump, or changelog —
-  cut. A paragraph's trailing citation links are not a dump: they survive as
+- in default mode, identify reference material, appendices, link dumps and changelogs for possible cuts; in detail mode retain their information and evidence. A paragraph's trailing citation links are not a dump: they survive as
   that slide's source strip (Step D)
 
 ## Step B — pick the beats
@@ -51,10 +50,7 @@ judgement. Treat it as a starting estimate, never as arithmetic:
 | 400–800 lines | 12–18 slides |
 | over 800 lines | 15–20 slides, and ask the user whether to split |
 
-Hard bounds: fewer than 5 slides is a one-pager, not a deck (suggest
-`visuals:visualize` instead); more than 20 is a document with scroll-snap
-bolted on. If the content genuinely needs more than 20, say so and propose
-a scope cut rather than silently producing 30 slides.
+For default mode these estimates guide curation, not a hard limit. In `--detail` mode preserve all facts, context and evidence, including appendices when informative. Build an inventory against source line ranges and audit every item and its supporting evidence against the finished deck. Use as many slides as needed; do not compress information away to meet a slide count.
 
 **Merge** when: consecutive headings are facets of one concept; a section is
 a short list that fits as a card grid inside its parent's slide; a section
@@ -64,13 +60,13 @@ is only a bridge sentence.
 long process the audience must follow step by step; a table has more than
 about 5 rows and its rows are the actual content.
 
-**Cut** when: it is a reference list, a link dump, a caveat only the author
+**Cut in default mode** when: it is a reference list, a link dump, a caveat only the author
 cares about, or repeats a point already made. Cutting is the skill. Tell
 the user what you cut in the outline so they can veto it. The citation links
 that close a kept paragraph are the one exception — they move to the source
 strip instead (Step D), so the slide's claim can still be checked.
 
-## Step C — draft the nav-dot outline BEFORE any HTML
+## Step C — draft the slide outline BEFORE any HTML
 
 This is the main quality lever of the whole skill. Print it to the user as
 a table and let them react. It costs one short message and saves a rewrite
@@ -91,7 +87,7 @@ Cut: 참고 자료 (link list), 5.2/5.4 (folded into #6)
 ```
 
 Each row must carry: slide number, `id` slug (kebab-case, ASCII, short —
-it goes in the URL hash), a human label for `aria-label`, the archetype,
+it is a unique slide identifier), a human label for `aria-label`, the archetype,
 the `data-phase`, and which source lines it draws from. The source-line
 column is what keeps you honest — a slide with no source range is a slide
 you invented.
@@ -117,23 +113,21 @@ them, or say in the outline why they are two.
 
 ## Step D — slide archetypes
 
-Pick one per beat. The vocabulary is borrowed from standard deck practice;
-the *chrome* here is vertical scroll-snap, so there is no `translateX`
-carousel and no per-slide click zones.
+Pick one per beat. Use fixed-canvas treatments rather than scroll chrome.
 
-| Archetype | Use for | Skeleton parts |
+| Archetype | Use for | Treatment |
 |---|---|---|
-| **hero** | slide 1 only: the claim + one-line promise | `.slide--hero.slide--dark`, `.slide__inner--split`, `h1` |
-| **content** | a heading + 3–5 supporting points | `.section-heading` + `.card-grid` |
-| **section-divider** | phase change; one line, huge type | `.slide--dark`, `h2` alone, no body |
-| **two-column** | before/after, tool vs need, gap framing | `.slide__inner--split` |
-| **comparison** | "X is not A, X is B" tables | two `.card` panels side by side |
-| **data-callout** | one number or one structure that carries the point | oversized figure + `.lead` |
-| **quote/statement** | the thesis sentence, verbatim from the doc | `blockquote.statement` alone on a `--soft` slide |
-| **process** | ordered steps the audience must follow | numbered `.card-grid` or an `<ol>` |
-| **roadmap** | time-phased plan (now / 3mo / 1yr) | horizontal track + `.status-pill--now/next/vision` |
-| **matrix** | a source table whose data cells (all but the row-header column) are only `●` or empty | `table.matrix` + `ul.usage-list` (below) |
-| **closing** | the ask, this week's action | `.slide--action.slide--dark`, no `.next-cue` |
+| hero | opening claim | bold headline and supporting line |
+| content | supporting points | cards or short list |
+| section-divider | phase change | one prominent statement |
+| two-column | contrasts | balanced columns |
+| comparison | alternatives | labelled side-by-side panels |
+| data-callout | a sourced figure | large figure and context |
+| quote/statement | source thesis | prominent quotation |
+| process | ordered steps | numbered steps |
+| roadmap | phases | horizontal timeline |
+| matrix | dot membership table | accessible matrix and equivalent list |
+| closing | action | focused call to action |
 
 Rules that keep archetypes from degenerating:
 
@@ -141,7 +135,7 @@ Rules that keep archetypes from degenerating:
 - **Max ~40 words of body copy per slide**, headline max ~10 words. A
   leadership deck is read at a glance while someone talks over it.
 - **Never repeat an archetype three times in a row.** Alternate slide
-  variants too (see the rhythm in `scroll-deck-skeleton.md`).
+  variants too (see the rhythm in `deck-skeleton.md`).
 - **Prose becomes structure.** A source paragraph becomes a card grid, a
   diagram, or a statement — never a wall of `<p>`.
 - **Every number, name, and quote comes from the source.** Compression is
@@ -161,8 +155,7 @@ Only that shape qualifies: one link, or several separated by `·`, after a
 sentence that ends in `.` `?` `!` (or a closing `**`). Take them out of the body and put them
 in a `<footer class="slide__sources">` as the last child of that slide's
 `.slide__inner` — same link text, same absolute URLs, joined by ` · `, each
-with `target="_blank" rel="noopener noreferrer"`. Markup and style:
-`scroll-deck-skeleton.md` → Slide block patterns. The verifier fails a
+with `target="_blank" rel="noopener noreferrer"`. Style the strip to fit the canvas. The verifier fails a
 relative or `#` href in the strip.
 
 A citation whose URL in the source is relative (`[spec](docs/spec.md)`) has no
@@ -171,23 +164,22 @@ text in the strip as plain text, without an `<a>`, and add
 `[WARN] relative citation kept as text: <url>` to the outline, so the source
 stays named and the reader is told why it is not clickable.
 
-Everything else stays a cut: a section that is a list of links, a
+In default mode, everything else can be cut: a section that is a list of links, a
 "References" appendix, a link in the middle of a sentence. Report those cuts
 in the outline as before.
 
-### Matrix — a `●` table as dots, and as a list on a phone
+### Matrix — a `●` table as dots and an accessible list
 
 When a source table marks membership with `●` and blanks in every cell
 outside its row-header column (task x asset, skill x feature), render it as the **matrix** archetype: the same facts twice,
 exactly one copy visible.
 
-- Wide screens: `<table class="matrix">`, row headers as `<th scope="row">`,
+- Matrix: `<table class="matrix">`, row headers as `<th scope="row">`,
   each `●` as `<span class="use-dot" role="img" aria-label="…">` and each
   blank as `<span class="sr-only">…</span>`, both labels in the deck's
   language (`사용` / `사용 안 함`), so a screen reader hears every cell.
-- Narrow screens: `<ul class="usage-list">`, one `<li>` per row — the row
-  title, then the columns it marks joined by ` · `. The skeleton's 767px media query hides the
-  table and shows the list.
+- Alternative list: `<ul class="usage-list">`, one `<li>` per row — the row
+  title, then the columns it marks joined by ` · `. Choose one accessible representation for the fixed canvas; do not duplicate visible information.
 
 If any cell holds something other than `●` or blank — a number, `full`, a
 note — do not force it into dots: render an ordinary table with the

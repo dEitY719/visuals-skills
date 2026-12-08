@@ -20,7 +20,7 @@ triggers: "visualize this", "make a deck", "create a slide", "build an
 infographic", "show me a dashboard", "make this visual", "이거 시각화해줘".
 
 Not this skill: an `.excalidraw` file is `visuals:excalidraw-diagram`; a vertical
-scroll-snap deck built from a Markdown file is `visuals:md-to-scrolldeck`.
+presentation deck built from a Markdown file is `visuals:slides`.
 
 ## Arguments
 

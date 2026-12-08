@@ -138,7 +138,7 @@
     <header class="page animate">
       <span class="eyebrow">visuals plugin &middot; skill docs</span>
       <h1>visuals skills</h1>
-      <p class="lede">가진 내용을 <strong>보여 줄 수 있는 파일 하나</strong>로 바꾸는 스킬 3개 &mdash; 자체 완결형 HTML, 세로 스크롤 덱, 그리고 <code>.excalidraw</code> 다이어그램. 스킬마다 설명서 1건과 사용 예시 1건이 있고, 실제로 만들어진 산출물이 이 저장소에 그대로 들어 있습니다.</p>
+      <p class="lede">가진 내용을 <strong>보여 줄 수 있는 파일 하나</strong>로 바꾸는 스킬 3개 &mdash; 자체 완결형 HTML, 1280×720 발표 덱, 그리고 <code>.excalidraw</code> 다이어그램. 스킬마다 설명서 1건과 사용 예시 1건이 있고, 실제로 만들어진 산출물이 이 저장소에 그대로 들어 있습니다.</p>
 
       <div class="flow"><span class="node">내용 &middot; 문서 &middot; 주제</span><span class="arrow">&#9472;&#9654;</span> <span class="node mid">스킬 1개</span><span class="arrow">&#9472;&#9654;</span> <span class="node out">파일 1개</span></div>
 
@@ -161,13 +161,13 @@
         </div>
       </article>
       <article class="card" data-reveal>
-        <h3>md-to-scrolldeck</h3>
-        <code class="inv">/visuals:md-to-scrolldeck &lt;input.md&gt; [--slides n]</code>
-        <p>Markdown 문서 1개를 리더 보고용 <strong>세로 스크롤스냅 덱</strong>으로 압축한다. 제목을 슬라이드에 1:1로 옮기지 않고 무엇을 자를지 정하며, HTML 을 쓰기 전에 슬라이드 아웃라인을 먼저 출력한다. 비트가 5개 미만이면 <code>visualize</code> 쪽이 맞다고 경고한다.</p>
+        <h3>slides</h3>
+        <code class="inv">/visuals:slides &lt;input.md&gt; [--detail]</code>
+        <p>Markdown 문서 1개를 <strong>1280×720 발표 덱</strong>으로 구성한다. 기본 모드는 핵심을 요약하고, <code>--detail</code>은 모든 정보와 근거를 보존한다. HTML을 쓰기 전에 출처 범위가 포함된 아웃라인을 출력한다.</p>
         <div class="links">
-          <a href="skill-guides/md-to-scrolldeck.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>설명서</span></a>
-          <a class="usage" href="skill-output/md-to-scrolldeck-usage.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v12H4z"/><path d="M2 20h20M10 9l4 2-4 2z"/></svg><span>사용 예시</span></a>
-          <a href="skill-output/md-to-scrolldeck-deck.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 3h16v14H4z"/><path d="M12 17v4M8 21h8"/></svg><span>실제 덱</span></a>
+          <a href="skill-guides/slides.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><span>설명서</span></a>
+          <a class="usage" href="skill-output/slides-usage.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v12H4z"/><path d="M2 20h20M10 9l4 2-4 2z"/></svg><span>사용 예시</span></a>
+          <a href="skill-output/slides-deck.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 3h16v14H4z"/><path d="M12 17v4M8 21h8"/></svg><span>실제 덱</span></a>
         </div>
       </article>
       <article class="card" data-reveal>
@@ -192,12 +192,12 @@
           <p>Excalidraw 로 열어 손으로 계속 고칠 수 있는 다이어그램이 목적일 때. 결과물은 JSON 과 그 렌더 PNG 이며, HTML 은 만들지 않는다.</p>
         </article>
         <article class="card out-card">
-          <h3>Markdown 이 들어가고 세로 스크롤 덱이 나온다 &rarr; md-to-scrolldeck</h3>
+          <h3>Markdown 이 들어가고 1280×720 발표 덱이 나온다 &rarr; slides</h3>
           <p>입력이 <code>.md</code> 문서 하나이고 출력이 위에서 아래로 스냅되는 보고용 덱일 때만 여기다. 대시보드도 인포그래픽도 가로 덱도 이 스킬의 범위가 아니다.</p>
         </article>
         <article class="card out-card">
           <h3>그 밖의 모든 시각화 &rarr; visualize</h3>
-          <p>범용 기본값. 대시보드, 인포그래픽, 포스터, 가로 덱은 전부 이쪽이다. 다만 세로 스크롤 덱은 <code>md-to-scrolldeck</code> 에 넘기고, 다이어그램 파일은 <code>excalidraw-diagram</code> 에 넘긴다.</p>
+          <p>범용 기본값. 대시보드, 인포그래픽, 포스터, 가로 덱은 전부 이쪽이다. 다만 1280×720 발표 덱은 <code>slides</code> 에 넘기고, 다이어그램 파일은 <code>excalidraw-diagram</code> 에 넘긴다.</p>
         </article>
       </div>
     </section>
@@ -207,11 +207,11 @@
       <p>아래는 설명이 아니라 이 스킬들이 실제로 뱉은 파일 그대로입니다. 사용 예시 페이지가 이 파일들을 어떤 명령으로 만들었는지 기록합니다.</p>
       <div class="pair">
         <article class="card" data-reveal>
-          <h3>md-to-scrolldeck &mdash; 24슬라이드 덱</h3>
-          <p>이 저장소의 <code>README.md</code> 를 세로 스크롤 덱으로 압축한 결과. 진행 바, 페이즈 헤더, 우측 도트 레일, 방향키 이동이 모두 그 한 파일 안에 들어 있다.</p>
+          <h3>slides &mdash; 10슬라이드 덱</h3>
+          <p>이 저장소의 <code>README.md</code> 를 1280×720 발표 덱으로 압축한 결과. 진행 바, 페이즈 헤더, 우측 도트 레일, 방향키 이동이 모두 그 한 파일 안에 들어 있다.</p>
           <div class="links">
-            <a href="skill-output/md-to-scrolldeck-deck.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 3h16v14H4z"/><path d="M12 17v4M8 21h8"/></svg><span>덱 열기</span></a>
-            <a class="usage" href="skill-output/md-to-scrolldeck-usage.md"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>기록 원본 (md)</span></a>
+            <a href="skill-output/slides-deck.html"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 3h16v14H4z"/><path d="M12 17v4M8 21h8"/></svg><span>덱 열기</span></a>
+            <a class="usage" href="skill-output/slides-usage.md"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg><span>기록 원본 (md)</span></a>
           </div>
         </article>
         <article class="card" data-reveal>

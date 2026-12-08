@@ -32,7 +32,7 @@ Verify both skills are registered:
 /plugin list
 ```
 
-You should see `visuals` listed, and the bundled skills `visualize`, `excalidraw-diagram`, and `md-to-scrolldeck` will be discoverable by Claude.
+You should see `visuals` listed, and the bundled skills `visualize`, `excalidraw-diagram`, and `slides` will be discoverable by Claude.
 
 ### 2. Install the VSCode Excalidraw extension (required)
 

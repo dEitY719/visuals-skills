@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Shared post-write verifier for the visualize and md-to-scrolldeck skills.
+# Shared post-write verifier for the visualize and slides skills.
 # Encodes the machine-checkable items of their pre-flight checklists; the
 # judgement calls (curation, typography, delivery hygiene) stay with the human.
 #
@@ -56,26 +56,6 @@ selftest() {
       fails=$((fails + 1))
     fi
   }
-
-  # 1. the committed deck fixture is correctly wired end to end
-  if [ -r "$root/docs/skill-output/md-to-scrolldeck-deck.html" ]; then
-    expect_status "deck fixture passes" 0 \
-      --profile deck "$root/docs/skill-output/md-to-scrolldeck-deck.html"
-    # 5. and the cue chain check actually catches an off-by-one
-    sed 's|class="next-cue" href="#pick-rule"|class="next-cue" href="#install"|' \
-      "$root/docs/skill-output/md-to-scrolldeck-deck.html" >"$tmp/bad-deck.html"
-    expect_line "cue chain off-by-one caught" deck "$tmp/bad-deck.html" \
-      "[FAIL] next-cue chain"
-    # 14. #50: scroll-snap-stop is no longer required - a deck without it
-    #     passes, while the snap alignment itself is still checked.
-    sed '/scroll-snap-stop: always/d' \
-      "$root/docs/skill-output/md-to-scrolldeck-deck.html" >"$tmp/no-stop-deck.html"
-    expect_status "deck without scroll-snap-stop passes" 0 \
-      --profile deck "$tmp/no-stop-deck.html"
-    sed '/scroll-snap-align: start/d' "$tmp/no-stop-deck.html" >"$tmp/no-align-deck.html"
-    expect_line "missing scroll-snap-align caught" deck "$tmp/no-align-deck.html" \
-      "[FAIL] scroll/print/a11y features"
-  fi
 
   # 2. REGRESSION: the required JS OS-preference detection must NOT trip the
   #    class-based-theming check.
@@ -427,99 +407,21 @@ check_viz() {
 check_deck() {
   local n slides dots cues flat miss tok want got i unresolved cue_ids slide_ids srcs hits
 
-  # Match on the class attribute, NOT on '<section class="slide' - a formatted
-  # file wraps the attributes onto their own lines and that pattern undercounts.
-  n=$(count_lines_re 'class="slide[ "]')
-  if [ "$n" -ge 1 ]; then
-    ok "slide count ($n)"
-  else
-    bad "slide count" "no elements with class=\"slide\"; every count below is vacuous"
-  fi
-
-  count_eq "nav dot count" 'class="deck-nav__dot"' "$n" "one per slide"
-  count_eq "aria-labelledby count" 'aria-labelledby=' "$n" "one per slide"
-
-  want=$((n - 1))
-  [ "$want" -ge 0 ] || want=0
-  count_eq "next-cue count" 'class="next-cue"' "$want" \
-    "slides - 1; the last slide has none"
-
-  # These belong to the sibling visualize skill and are deliberately out of
-  # scope here - the deck is one designed theme, not a themeable page.
-  got=$(count_lines_re 'viz-menu|cycleTheme|toggleMenu|downloadImage|theme-dark')
-  if [ "$got" -eq 0 ]; then
-    ok "no visualize-skill chrome"
-  else
-    bad "no visualize-skill chrome" "$got line(s) mention viz-menu/cycleTheme/toggleMenu/downloadImage/theme-dark"
-  fi
-
-  got=$(count_lines_re 'url\("data:font|url\(data:font')
-  if [ "$got" -eq 0 ]; then
-    ok "no base64 font"
-  else
-    bad "no base64 font" "$got embedded font data URI(s); only allowed when the user asked"
-  fi
-
-  miss=""
-  for tok in 'scroll-snap-type: y mandatory' 'scroll-snap-align: start' \
-             'IntersectionObserver' 'ArrowDown' 'ArrowUp' \
-             'prefers-reduced-motion' '@media print'; do
-    grep -qF -- "$tok" "$FILE" || miss="$miss '$tok'"
-  done
-  # A per-slide print break is legitimately spelled either way; accept both.
-  grep -qE 'page-break-after|break-after:[[:space:]]*page' "$FILE" ||
-    miss="$miss 'page-break-after / break-after: page'"
-  if [ -z "$miss" ]; then
-    ok "scroll/print/a11y features"
-  else
-    bad "scroll/print/a11y features" "missing:$miss"
-  fi
-
   flat=$(flatten_tags)
-  slides=$(grep 'class="slide[ "]' <<<"$flat" | sed -n 's/.*[[:space:]]id="\([^"]*\)".*/\1/p' || true)
-  dots=$(grep 'class="deck-nav__dot"' <<<"$flat" | sed -n 's/.*href="#\([^"]*\)".*/\1/p' || true)
-  cues=$(grep 'class="next-cue"' <<<"$flat" | sed -n 's/.*href="#\([^"]*\)".*/\1/p' || true)
-
-  unresolved=""
-  while IFS= read -r tok; do
-    [ -n "$tok" ] || continue
-    grep -qxF -- "$tok" <<<"$slides" || unresolved="$unresolved #$tok"
-  done <<<"$dots"
-  if [ -z "$unresolved" ]; then
-    ok "nav dot hrefs resolve"
-  else
-    bad "nav dot hrefs resolve" "no slide with id:$unresolved"
-  fi
-
-  if [ "$dots" = "$slides" ]; then
-    ok "nav dot order"
-  else
-    bad "nav dot order" "dot hrefs are not the slide ids in document order"
-  fi
-
-  # Slide k's cue must point at slide k+1. An off-by-one cue chain is the most
-  # common wiring bug in a hand-edited deck, which is why this check exists.
-  # Read both lists into arrays once: indexing them beats respawning sed per
-  # slide. Plain `read` loops, not mapfile - this must run on macOS bash 3.2.
-  cue_ids=(); slide_ids=()
-  while IFS= read -r tok; do cue_ids+=("$tok"); done <<<"$cues"
-  while IFS= read -r tok; do slide_ids+=("$tok"); done <<<"$slides"
-  miss=""
-  i=1
-  while [ "$i" -lt "$n" ]; do
-    got=${cue_ids[i - 1]-}
-    want=${slide_ids[i]-}
-    if [ "$got" != "$want" ]; then
-      miss="slide $i cue points at '#$got', expected '#$want'"
-      break
-    fi
-    i=$((i + 1))
-  done
-  if [ -z "$miss" ]; then
-    ok "next-cue chain"
-  else
-    bad "next-cue chain" "$miss"
-  fi
+  slides=$(grep -iE "^<section[[:space:]][^>]*class=[\"']([^\"']*[[:space:]])?slide([[:space:]\"'])" <<<"$flat" || true)
+  n=$(grep -c . <<<"$slides" || true)
+  if [ "$n" -gt 0 ]; then ok "slide count ($n)"; else bad "slide count" "no section.slide found"; fi
+  slide_ids=$(sed -nE "s/.*[[:space:]]id=[\"']([^\"']+)[\"'].*/\1/p" <<<"$slides")
+  got=$(grep -c . <<<"$slide_ids" || true)
+  if [ "$got" -eq "$n" ] && [ "$(printf '%s\n' "$slide_ids" | sort -u | wc -l | tr -d ' ')" -eq "$n" ]; then
+    ok "slide IDs unique"
+  else bad "slide IDs unique" "every slide needs a distinct id"; fi
+  if grep -qE 'width[[:space:]]*:[[:space:]]*1280px' "$FILE" && grep -qE 'height[[:space:]]*:[[:space:]]*720px' "$FILE"; then ok "1280x720 canvas"; else bad "1280x720 canvas" "missing fixed dimensions"; fi
+  if grep -iE "^<(script|link|img|iframe|audio|video|source)[[:space:]][^>]*(src|href)=[\"']?" <<<"$flat" | grep -viE "(src|href)=[\"']?data:" >/dev/null || grep -qiE "@import|url\\([[:space:]]*[\"']?([^d]|d[^a]|da[^t]|dat[^a]|data[^:])" "$FILE"; then
+    bad "self-contained resources" "external resource found"
+  else ok "self-contained resources"; fi
+  if grep -qE 'overflow(-x)?[[:space:]]*:[[:space:]]*(hidden|clip)' "$FILE"; then ok "horizontal overflow guarded"; else bad "horizontal overflow guarded" "no overflow guard"; fi
+  if grep -qE '@media[[:space:]]+print' "$FILE" && grep -qE 'page-break-after|break-after[[:space:]]*:[[:space:]]*page' "$FILE"; then ok "print page breaks"; else bad "print page breaks" "print/page break missing"; fi
 
   # A .slide__sources strip carries a paragraph's citation links (#48). The
   # deck is opened from wherever it was written, so a relative or #anchor href

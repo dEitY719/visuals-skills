@@ -62,7 +62,7 @@ generic).
 
 The thresholds are the same as in careerhackeralex/visualize 0.4.0, except
 the 20px timeline-card minimum from [sizing-rules.md](sizing-rules.md). The
-`--profile deck` checks belong to `visuals:md-to-scrolldeck`. That skill's
+`--profile deck` checks belong to `visuals:slides`. That skill's
 `references/checklist.md` lists them.
 
 ## Notes
