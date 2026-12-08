@@ -1,6 +1,6 @@
 # Presentation deck skeleton
 
-Copy the complete HTML block and replace `YOUR TITLE HERE` and `YOUR SLIDES HERE` with real content. Each slide is a uniquely identified `<section class="slide">` with its own heading. Keep the inline runtime and styles. The stage is 1280×720; design content inside the canvas, without viewport units. Do not navigate on content clicks.
+Copy the complete HTML block and replace `YOUR TITLE HERE` and `YOUR SLIDES HERE` with real content. Each slide is a uniquely identified `<section class="slide">` with its own heading. Keep the inline runtime and styles. Use the source strip and accessible matrix patterns below. The stage is 1280×720; design content inside the canvas, without viewport units. Do not navigate on content clicks.
 
 ```html
 <!doctype html>
@@ -18,6 +18,11 @@ body { background: #e5e7eb; font-family: system-ui, sans-serif; color: #17202a; 
 .slide[hidden] { display: none !important; }
 .slide h1, .slide h2 { font-size: 64px; line-height: 1.08; margin: 0 0 32px; }
 .slide p, .slide li, .slide td, .slide th { font-size: 26px; line-height: 1.35; }
+.slide__sources { margin-top: 24px; font-size: 18px; }
+.matrix { border-collapse: collapse; width: 100%; }
+.matrix th, .matrix td { padding: 8px; text-align: left; }
+.use-dot { font-weight: bold; }
+.sr-only, .usage-list { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .deck-controls { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; padding: 8px; background: rgba(128,128,128,.22); border-radius: 8px; }
 .deck-controls button, .deck-controls select { color: inherit; font: inherit; }
 .deck-progress { width: 110px; height: 5px; background: rgba(128,128,128,.35); }
@@ -85,7 +90,7 @@ YOUR SLIDES HERE
   next.addEventListener('click', function () { show(index + 1, true); });
   toc.addEventListener('change', function () { show(Number(toc.value), true); });
   document.addEventListener('keydown', function (event) {
-    if (event.altKey || event.ctrlKey || event.metaKey || /^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(event.target.tagName) || event.target.isContentEditable) return;
+    if (event.altKey || event.ctrlKey || event.metaKey || /^(INPUT|TEXTAREA)$/.test(event.target.tagName) || (event.target.tagName === 'SELECT' && (event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === ' ')) || (event.target.tagName === 'BUTTON' && event.key === ' ') || event.target.isContentEditable) return;
     var target = index;
     if (event.key === 'ArrowRight' || event.key === ' ' || event.key === 'PageDown') target++;
     else if (event.key === 'ArrowLeft' || event.key === 'PageUp') target--;
@@ -102,3 +107,20 @@ YOUR SLIDES HERE
 </body>
 </html>
 ```
+
+## Curation patterns
+
+Put the source strip at the end of the slide, after its content:
+
+```html
+<footer class="slide__sources"><a href="https://example.com/source" target="_blank" rel="noopener noreferrer">Source</a></footer>
+```
+
+For a membership matrix, pair the visible table with a visually hidden equivalent list:
+
+```html
+<table class="matrix"><thead><tr><th>Task</th><th>Asset</th></tr></thead><tbody><tr><th scope="row">Task</th><td><span class="use-dot" role="img" aria-label="Used">●</span></td></tr></tbody></table>
+<ul class="usage-list"><li>Task: Asset</li></ul>
+```
+
+Use actual source labels and citations; the example URL is illustrative only.

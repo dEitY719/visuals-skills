@@ -416,7 +416,7 @@ check_deck() {
     ok "slide IDs unique"
   else bad "slide IDs unique" "every slide needs a distinct id"; fi
   if grep -qE 'width[[:space:]]*:[[:space:]]*1280px' "$FILE" && grep -qE 'height[[:space:]]*:[[:space:]]*720px' "$FILE"; then ok "1280x720 canvas"; else bad "1280x720 canvas" "missing fixed dimensions"; fi
-  if grep -iE "^<(script|link|img|iframe|audio|video|source)[[:space:]][^>]*(src|href)=[\"']?" <<<"$flat" | grep -viE "(src|href)=[\"']?data:" >/dev/null || grep -qiE "@import|url\\([[:space:]]*[\"']?([^d]|d[^a]|da[^t]|dat[^a]|data[^:])" "$FILE"; then
+  if grep -iE "^<(script|link|img|iframe|audio|video|source)[[:space:]][^>]*(src|href)=[\"']?" <<<"$flat" | grep -viE "(src|href)=[\"']?data:" >/dev/null || grep -qiE "@import|url\\([[:space:]]*[\"']?([^#d]|d[^a]|da[^t]|dat[^a]|data[^:])" "$FILE"; then
     bad "self-contained resources" "external resource found"
   else ok "self-contained resources"; fi
   if grep -qE 'overflow(-x)?[[:space:]]*:[[:space:]]*(hidden|clip)' "$FILE"; then ok "horizontal overflow guarded"; else bad "horizontal overflow guarded" "no overflow guard"; fi
